@@ -271,6 +271,70 @@ def parse_rows(rows: list[list[str]], header_at: int, kind: str, *, as_of: date)
     return records, invalid, skipped
 
 
+def is_party_ledger(rows: list[list[str]]) -> bool:
+    """1C «Ведомость по партиям товаров»: one line per batch, several header rows, «Конечный остаток» column."""
+    head = [_norm(c) for r in rows[:14] for c in r if c not in (None, "")]
+    return "конечныйостаток" in head or ("конечный остаток" in [_norm(c) for c in head]) or ("аналитикаучетапартий" in head)
+
+
+def parse_party_ledger(rows: list[list[str]], *, as_of: date) -> tuple[list[dict[str, Any]], list[dict[str, Any]], int]:
+    """Sums the closing quantity of every batch line into one stock record per (warehouse, item, unit).
+    Lines with an empty closing quantity are zero stock and are skipped (they are not written)."""
+    hdr = next((i for i, r in enumerate(rows[:20]) if any(_norm(c).startswith("номенклатура") for c in r if c)), None)
+    if hdr is None:
+        return [], [{"row": 0, "name": "", "code": "", "reason": "не найдена колонка «Номенклатура»"}], 0
+    top = rows[hdr]
+    sub = rows[hdr + 1] if hdr + 1 < len(rows) else []
+    def col(title: str, default: int | None = None) -> int | None:
+        for i, c in enumerate(top):
+            if c and _norm(c).startswith(_norm(title)):
+                return i
+        return default
+    c_wh, c_name = 0, col("Номенклатура, Артикул", col("Номенклатура"))
+    c_unit = col("Единица для отчетов", col("Единица"))
+    c_close = col("Конечный остаток")
+    if c_close is None or c_name is None:
+        return [], [{"row": hdr + 1, "name": "", "code": "", "reason": "не найдены колонки «Конечный остаток» / «Номенклатура»"}], 0
+    # the quantity sits under the merged «Конечный остаток» title: first column of it
+    c_close_qty = c_close if (c_close < len(sub) and _norm(sub[c_close]).startswith("количество")) else c_close
+    period = None
+    for r in rows[:12]:
+        for c in r:
+            m = re.search(r"Период:\s*(\d{2}\.\d{2}\.\d{4})", str(c or ""))
+            if m:
+                period = parse_date(m.group(1))
+    balance_date = period or as_of
+    totals: dict[tuple[str, str, str], Decimal] = {}
+    invalid: list[dict[str, Any]] = []
+    skipped = 0
+    for idx in range(hdr + 2, len(rows)):
+        r = rows[idx]
+        name = str(r[c_name]).strip() if c_name < len(r) and r[c_name] is not None else ""
+        wh = str(r[c_wh]).strip() if c_wh < len(r) and r[c_wh] is not None else ""
+        if not name or _norm(name).startswith(SKIP_WORDS) or _norm(wh).startswith(SKIP_WORDS):
+            skipped += 1
+            continue
+        raw = r[c_close_qty] if c_close_qty < len(r) else None
+        qty = parse_number(raw)
+        if raw in (None, "") or qty is None:
+            skipped += 1  # batch line without stock left, or a group heading
+            continue
+        if qty < 0:
+            invalid.append({"row": idx + 1, "name": name, "code": "", "reason": "отрицательный остаток"})
+            continue
+        unit = str(r[c_unit]).strip() if c_unit is not None and c_unit < len(r) and r[c_unit] is not None else ""
+        key = (wh, name, unit)
+        totals[key] = totals.get(key, Decimal(0)) + qty
+    def article(name: str) -> str:
+        # 1C puts the article after the last comma: «Болт М10х70 ГОСТ 7798-70, 11040462» -> 11040462
+        m = re.search(r",\s*(\d[\d ]{3,})$", name)
+        return m.group(1).replace(" ", "") if m else ""
+
+    records = [{"row": 0, "name": name, "code": article(name), "department": "", "warehouse": wh, "unit": unit or None, "qty": qty, "as_of": balance_date}
+               for (wh, name, unit), qty in totals.items() if qty > 0]
+    return records, invalid, skipped
+
+
 # ------------------------------------------------------------------------------------------------------------------------ matching
 
 
@@ -312,12 +376,16 @@ async def import_file(db: AsyncSession, content: bytes, filename: str, *, apply:
     batch_id = uuid.uuid4()
     reports: list[dict[str, Any]] = []
     for sheet_name, rows in sheets:
-        found = find_header(rows, sheet_name, kind)
-        if not found:
-            reports.append({"sheet": sheet_name, "kind": None, "error": "не найдена строка заголовков (Номенклатура / Количество ... )"})
-            continue
-        header_at, k = found
-        records, invalid, skipped = parse_rows(rows, header_at, k, as_of=as_of)
+        if kind in (None, "stock") and is_party_ledger(rows):
+            k = "stock"
+            records, invalid, skipped = parse_party_ledger(rows, as_of=as_of)
+        else:
+            found = find_header(rows, sheet_name, kind)
+            if not found:
+                reports.append({"sheet": sheet_name, "kind": None, "error": "не найдена строка заголовков (Номенклатура / Количество ... )"})
+                continue
+            header_at, k = found
+            records, invalid, skipped = parse_rows(rows, header_at, k, as_of=as_of)
         matched: list[dict[str, Any]] = []
         not_found: list[dict[str, Any]] = []
         ambiguous: list[dict[str, Any]] = []

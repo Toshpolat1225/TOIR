@@ -687,6 +687,25 @@ async def _stock_import(path: str, apply: bool, as_of: str | None, kind: str | N
     return 0
 
 
+async def _nomenclature_import(path: str, department: str, apply: bool) -> int:
+    from app.services import nomenclature_import
+
+    try:
+        with open(path, "rb") as handle:
+            content = handle.read()
+        async with SessionFactory() as db:
+            report = await nomenclature_import.import_nomenclature(db, content, os.path.basename(path), department=department, apply=apply)
+    except (OSError, ValueError, SQLAlchemyError) as exc:
+        print(f"Bajarilmadi: {type(exc).__name__}: {exc}", file=sys.stderr)
+        return 2
+    finally:
+        await engine.dispose()
+    print(json.dumps(report, ensure_ascii=False, indent=2, default=str))
+    if not apply:
+        print("DRY-RUN: hech narsa yozilmadi. Yozish uchun --apply qo'shing.", file=sys.stderr)
+    return 0
+
+
 async def _repair_norms_import(manifest: str, apply: bool) -> int:
     from app.services import repair_norms
 
@@ -902,6 +921,13 @@ def main() -> int:
     stock_parser.add_argument("--apply", action="store_true")
     stock_parser.add_argument("--as-of", help="Balance date YYYY-MM-DD (default: today, Tashkent)")
     stock_parser.add_argument("--kind", choices=["stock", "orders", "lead_times"], help="Force the file shape (default: detect by header)")
+    nomen_parser = subparsers.add_parser(
+        "nomenclature-import",
+        help="Create the ТМЦ catalogue of one department from a 1C «Ведомость по партиям»; dry-run by default",
+    )
+    nomen_parser.add_argument("--file", required=True)
+    nomen_parser.add_argument("--department", required=True, help="Department name, e.g. «Участок ПТОЛ»")
+    nomen_parser.add_argument("--apply", action="store_true")
     norms_parser = subparsers.add_parser(
         "repair-norms-import",
         help="Load cleaned repair-norm CSV files listed in a manifest (dry-run by default; refuses a set that already has lines)",
@@ -973,6 +999,8 @@ def main() -> int:
         )
     if arguments.command == "demo-seed":
         return asyncio.run(_demo_seed(reset=arguments.reset))
+    if arguments.command == "nomenclature-import":
+        return asyncio.run(_nomenclature_import(arguments.file, arguments.department, arguments.apply))
     if arguments.command == "stock-import":
         return asyncio.run(_stock_import(arguments.file, arguments.apply, arguments.as_of, arguments.kind))
     if arguments.command == "repair-norms-import":

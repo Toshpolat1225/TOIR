@@ -662,3 +662,10 @@ Rassvet (qum+terrakota) va Sakura (atirgul+siren): CSS tokenlar + hover/active/k
 
 ## 2026-11-26 — Yordamchi: «Помощник» + yangi belgi
 - «AI yordamchi» -> «Помощник» (tugma, sarlavha, tooltip), «Online» -> «На связи»; yangi AssistantMark (neyron shar: yadro, uchqun, orbitada aylanuvchi tugunlar; matnsiz); menyu: ИИ-Аналитика = Sparkles, ИИ-ТО и ремонты = Brain. tsc/eslint toza, brauzerda ko'rilmagan.
+
+## 2026-11-27 — Data migratsiya: 1C ведомость (sklad)
+- stock_import.py: 1C «Ведомость по партиям товаров» formati qo'shildi (is_party_ledger, parse_party_ledger): partiya qatorlari yig'iladi, sana «Период» dan, artikul nomdan (oxirgi vergul), manfiy qoldiq xato sifatida. Odatdagi stock-import yo'li o'zgarmagan.
+- Tekshirildi: real fayl (960 nomenklatura, 13.11.2026, 1 manfiy qoldiq), tests/test_stock_party_ledger.py (3) + test_stock_import.py (7) = 10 pass.
+- Ochiq: asosiy bazada nomenklatura 0 ta (toir_local), shuning uchun moslashtirish ishlamaydi; nomenklatura katalogini yaratish qarori kerak. Vagon sanalari qarori hali yo'q (DATA_MIGRATION_ANALYSIS_2026-11-27.md). Prod ga hech narsa yozilmadi.
+- nomenclature_import.py + CLI `nomenclature-import --file … --department … [--apply]`: 1C ведомостдан katalog (artikul -> code, nomi tozalanadi, idempotent). Tekshirildi (bo'sh toza sxema, disposable): dry-run 960, apply 960, qayta ishga tushirish 0; stock-import dry-run 960 moslashdi, apply 960, qoldiq yig'indisi 185 082,696 (parser bilan mos). Testlar: 11 pass.
+- Hali: prod/demo ga yozilmagan; vagon sanalari qarori kutilmoqda.
