@@ -1,5 +1,7 @@
 "use client"
 
+import { AssetTitle } from "@/components/fixed-assets/asset-title"
+import { assetInline } from "@/lib/asset-label"
 import { PeriodPicker } from "@/components/gps/PeriodPicker"
 import Link from "next/link"
 import { Suspense, useCallback, useEffect, useMemo, useState } from "react"
@@ -89,7 +91,7 @@ function WagonsInner() {
     const key = wagonKey(r)
     return [{
       id: key, lat: r.position.lat, lon: r.position.lon, color: CONFIDENCE_COLOR[r.confidence] ?? "#94a3b8", hollow: r.confidence === "low" || r.confidence === "none",
-      label: `${r.inv_number ?? r.name} · состав ${r.train_number ?? "—"} · локомотив ${r.loco_inv_number ?? "—"} · уверенность: ${CONFIDENCE_LABEL[r.confidence]}`,
+      label: `${assetInline(r.name, r.inv_number)} · состав ${r.train_number ?? "—"} · локомотив ${r.loco_inv_number ?? "—"} · уверенность: ${CONFIDENCE_LABEL[r.confidence]}`,
     }]
   }), [mapRows])
 
@@ -200,11 +202,11 @@ function WagonsInner() {
                       <tr key={key} data-testid="wagon-row" data-confidence={r.confidence} onClick={() => setSelectedKey(selectedKey === key ? null : key)}
                         className={`cursor-pointer align-middle hover:bg-gray-50 dark:hover:bg-gray-800/60 ${key === selectedKey ? "bg-indigo-50 dark:bg-indigo-950/40" : ""}`}>
                         <td className="px-2 py-2">
-                          <Link href={`/dashboard/gps/wagons/${encodeURIComponent(key)}`} onClick={(e) => e.stopPropagation()} className="font-semibold text-blue-700 hover:underline dark:text-blue-400">{r.inv_number ?? r.name}</Link>
+                          <Link href={`/dashboard/gps/wagons/${encodeURIComponent(key)}`} onClick={(e) => e.stopPropagation()} className="font-semibold text-blue-700 hover:underline dark:text-blue-400"><AssetTitle name={r.name} invNumber={r.inv_number} /></Link>
                           <div className="max-w-[200px] truncate text-xs text-gray-500 dark:text-gray-400">{[r.asset_type_name, r.section_name, r.asset_id ? null : "не привязан к ОС"].filter(Boolean).join(" · ")}</div>
                         </td>
                         <td className="px-2 py-2">{r.in_train ? <span className="tabular-nums">№ {r.train_number ?? r.train_gtk_id}</span> : <span className="text-xs text-gray-400">не в составе</span>}</td>
-                        <td className="px-2 py-2 text-xs">{r.loco_asset_id ? <Link href={`/dashboard/gps/${r.loco_asset_id}`} onClick={(e) => e.stopPropagation()} className="text-blue-700 hover:underline dark:text-blue-400">{r.loco_inv_number ?? r.loco_name}</Link> : r.loco_inv_number ?? <span className="text-gray-400">—</span>}</td>
+                        <td className="px-2 py-2 text-xs">{r.loco_asset_id ? <Link href={`/dashboard/gps/${r.loco_asset_id}`} onClick={(e) => e.stopPropagation()} className="text-blue-700 hover:underline dark:text-blue-400">{r.loco_inv_number ? `Инв. № ${r.loco_inv_number}` : r.loco_name}</Link> : (r.loco_inv_number ? `Инв. № ${r.loco_inv_number}` : <span className="text-gray-400">—</span>)}</td>
                         <td className="px-2 py-2 text-xs tabular-nums">{timeText(r.since)}</td>
                         <td className="px-2 py-2 text-xs">{r.position ? <span>{r.position_source === "gtk_gps" ? "GTK GPS" : "Wialon"} · {ageMinText(r.position.age_min)}{r.position_verdict ? <span className="block text-gray-500">{POSITION_LABEL[r.position_verdict as PositionVerdict] ?? r.position_verdict}</span> : null}</span> : <span className="text-gray-400">нет</span>}</td>
                         <td className="px-2 py-2"><ConfidenceChip level={r.confidence} /></td>

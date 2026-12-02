@@ -86,7 +86,7 @@ export function ForecastCard({ horizon, sectionId, enabled }: { horizon: PartsHo
                       <li key={`${u.asset_id}-${u.interval_code}-${u.scheduled_date}`} className={`flex items-center justify-between gap-2 rounded-lg border px-2.5 py-1.5 text-xs ${u.overdue
                         ? "border-red-200 bg-red-50 dark:border-red-900 dark:bg-red-950/30"
                         : "border-gray-200 dark:border-gray-700"}`}>
-                        <span className="min-w-0 truncate"><b>{u.inv_number}</b> · {u.interval_name || u.interval_code}</span>
+                        <span className="min-w-0 truncate"><b>Инв. № {u.inv_number}</b> · {u.interval_name || u.interval_code}</span>
                         <span className={`shrink-0 tabular-nums ${u.overdue ? "font-semibold text-red-600 dark:text-red-400" : "text-gray-500"}`}>{u.scheduled_date} · {daysText(u.overdue ? -Math.abs(u.days_left) : u.days_left)}</span>
                       </li>
                     ))}

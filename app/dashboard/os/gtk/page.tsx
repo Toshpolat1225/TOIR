@@ -1,5 +1,6 @@
 "use client"
 
+import { assetInline } from "@/lib/asset-label"
 import { useCallback, useEffect, useMemo, useState } from "react"
 import { useRouter } from "next/navigation"
 import {
@@ -307,7 +308,7 @@ export default function GtkPage() {
       kind,
       name: row.name || `GTK ${row.gtk_id}`,
       assetId: candidate.id,
-      assetName: `${candidate.name} · ${candidate.inv_number}`,
+      assetName: assetInline(candidate.name, candidate.inv_number),
       expectedInventoryNumber: row.inventory_number,
     })
   }
@@ -480,17 +481,17 @@ export default function GtkPage() {
             {tab === "locomotives" ? (
               <>
                 <thead className="border-b border-gray-200 text-xs uppercase text-gray-500 dark:border-gray-800">
-                  <tr>{["Название", "Модель", "Инвентарный номер", "Статус", "В составе", "Связанное ОС", "Предложение"].map((label) => <th key={label} className="px-3 py-3 font-medium">{label}</th>)}</tr>
+                  <tr>{["Название", "Модель", "Инв. №", "Статус", "В составе", "Связанное ОС", "Предложение"].map((label) => <th key={label} className="px-3 py-3 font-medium">{label}</th>)}</tr>
                 </thead>
                 <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
                   {locomotives.items.map((row) => (
                     <tr key={row.gtk_id}>
                       <td className="px-3 py-3"><span className="font-medium text-gray-900 dark:text-white">{row.name || "—"}</span><span className="block text-xs text-gray-500">GTK {row.gtk_id}</span></td>
                       <td className="px-3 py-3">{row.model_name || "—"}</td>
-                      <td className="px-3 py-3">{row.inventory_number || "—"}</td>
+                      <td className="px-3 py-3">{row.inventory_number ? `Инв. № ${row.inventory_number}` : "—"}</td>
                       <td className="px-3 py-3">{row.is_active ? "Активен" : "Неактивен"}</td>
                       <td className="px-3 py-3">{row.in_train ? "Да" : "Нет"}</td>
-                      <td className="px-3 py-3">{row.linked_asset ? <>{row.linked_asset.name}<span className="block text-xs text-gray-500">{row.linked_asset.inv_number}</span></> : "—"}</td>
+                      <td className="px-3 py-3">{row.linked_asset ? <>{row.linked_asset.name}<span className="block text-xs text-gray-500">Инв. № {row.linked_asset.inv_number}</span></> : "—"}</td>
                       <td className="px-3 py-3">
                         {row.linked_asset && canWrite ? (
                           <button type="button" onClick={() => void unlink(row.linked_asset!.id)} className="text-xs font-medium text-red-600 hover:underline">Отвязать</button>
@@ -524,7 +525,7 @@ export default function GtkPage() {
                       <td className="px-3 py-3">{row.model_name || "—"}<span className="block text-xs text-gray-500">{row.inventory_number || "Инв. № —"}</span></td>
                       <td className="px-3 py-3">{row.is_active ? "Активен" : <span className="text-red-600">Неактивен</span>}</td>
                       <td className="px-3 py-3">{row.in_train ? "В составе" : "—"}</td>
-                      <td className="px-3 py-3">{row.linked_asset ? <>{row.linked_asset.name}<span className="block text-xs text-gray-500">{row.linked_asset.inv_number}</span>{canWrite && <button type="button" onClick={() => void unlink(row.linked_asset!.id)} className="mt-1 text-xs font-medium text-red-600 hover:underline">Отвязать</button>}</> : "—"}</td>
+                      <td className="px-3 py-3">{row.linked_asset ? <>{row.linked_asset.name}<span className="block text-xs text-gray-500">Инв. № {row.linked_asset.inv_number}</span>{canWrite && <button type="button" onClick={() => void unlink(row.linked_asset!.id)} className="mt-1 text-xs font-medium text-red-600 hover:underline">Отвязать</button>}</> : "—"}</td>
                       <td className="px-3 py-3">
                         {row.linked_asset ? (
                           <span className="text-xs text-gray-400">Уже привязан</span>

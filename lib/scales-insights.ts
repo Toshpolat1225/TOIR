@@ -25,7 +25,7 @@ export type LocoTop = {
   asset_id: string | null; loco_number: string | null; inv_number: string | null; model_name: string | null
   trains: number; tonnes: Num; avg_train_t: Num | null
 }
-export type WagonTop = { asset_id: string | null; carriage_gtk_id: number; label: string; trips: number; tonnes: Num }
+export type WagonTop = { asset_id: string | null; carriage_gtk_id: number; label: string; asset_name?: string | null; inv_number?: string | null; trips: number; tonnes: Num }
 export type LaneTrain = {
   id: string; post_code: string; started_at: string | null; finished_at: string | null; tonnes: Num | null
   match_status: string; loco_number: string | null

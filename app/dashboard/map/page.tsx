@@ -1,5 +1,6 @@
 "use client"
 
+import { assetInline } from "@/lib/asset-label"
 import Link from "next/link"
 import { useCallback, useEffect, useMemo, useState } from "react"
 import { api, type AssetMapSummary } from "@/lib/api"
@@ -221,7 +222,7 @@ export default function MapPage() {
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
                   <div className="truncate text-sm font-semibold text-gray-900 dark:text-white">{selected.name}</div>
-                  <div className="text-xs text-gray-600 dark:text-gray-300">Инв. № {selected.inv_number}{selected.section_name ? ` · ${selected.section_name}` : ""}{selected.status_name ? ` · ${selected.status_name}` : ""}</div>
+                  <div className="text-xs text-gray-600 dark:text-gray-300">{assetInline(selected.name, selected.inv_number)}{selected.section_name ? ` · ${selected.section_name}` : ""}{selected.status_name ? ` · ${selected.status_name}` : ""}</div>
                 </div>
                 <button type="button" aria-label="Закрыть" className="text-gray-400 hover:text-gray-700" onClick={() => setSelectedId(null)}>✕</button>
               </div>
@@ -275,7 +276,7 @@ export default function MapPage() {
                       </button>
                       <div className="flex flex-wrap gap-x-3 px-3 pb-2 text-xs">
                         {t.locoId && <Link className="text-blue-600 hover:underline dark:text-blue-400" href={historyHref({ asset_id: t.locoId })}>История локомотива →</Link>}
-                        {t.wagons.slice(0, 4).map((w) => <Link key={w.asset_id} className="text-gray-600 hover:underline dark:text-gray-300" href={historyHref({ asset_id: w.asset_id })}>{w.inv_number}</Link>)}
+                        {t.wagons.slice(0, 4).map((w) => <Link key={w.asset_id} className="text-gray-600 hover:underline dark:text-gray-300" href={historyHref({ asset_id: w.asset_id })}>{assetInline(w.name, w.inv_number)}</Link>)}
                       </div>
                     </li>
                   ))}

@@ -1,5 +1,6 @@
 "use client";
 
+import { assetInline } from "@/lib/asset-label"
 import { useMemo, useState } from "react";
 import { AlertCircle, Plus, X } from "@/components/ui/icons";
 import { SearchMultiSelect, SearchSelect } from "@/components/ui/search-select";
@@ -250,8 +251,8 @@ export function CreateWorkOrderModal({
                   options={assets.map((asset) => ({
                     value: asset.id,
                     label: asset.name,
-                    hint: asset.inv_number,
-                    display: `${asset.name} · ${asset.inv_number}`,
+                    hint: `Инв. № ${asset.inv_number}`,
+                    display: assetInline(asset.name, asset.inv_number),
                     search: [asset.number, asset.series, asset.serial_number].filter(Boolean).join(" "),
                   }))}
                   onChange={changeAsset}

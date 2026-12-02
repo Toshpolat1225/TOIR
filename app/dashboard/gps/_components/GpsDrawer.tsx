@@ -1,5 +1,6 @@
 "use client"
 
+import { assetInline } from "@/lib/asset-label"
 import Link from "next/link"
 import { useEffect, useRef } from "react"
 import {
@@ -40,7 +41,7 @@ export function GpsDrawer({ row, onClose }: { row: GpsAssetRow; onClose: () => v
       >
         <header className="sticky top-0 z-10 flex items-start justify-between gap-2 border-b border-gray-100 bg-white/95 p-4 backdrop-blur dark:border-gray-800 dark:bg-gray-900/95">
           <div className="min-w-0">
-            <div className="truncate text-base font-bold text-gray-900 dark:text-white">{row.inv_number} · {row.name}</div>
+            <div className="truncate text-base font-bold text-gray-900 dark:text-white">{assetInline(row.name, row.inv_number)}</div>
             <div className="truncate text-xs text-gray-500 dark:text-gray-400">{[row.asset_type_name, row.model_name, row.section_name].filter(Boolean).join(" · ")}</div>
           </div>
           <button type="button" onClick={onClose} aria-label="Закрыть" data-testid="gps-drawer-close" className="rounded-lg px-2.5 py-1.5 text-gray-600 ring-1 ring-gray-200 hover:bg-gray-50 dark:text-gray-300 dark:ring-gray-700">✕</button>

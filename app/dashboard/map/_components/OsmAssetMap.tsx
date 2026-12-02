@@ -1,5 +1,6 @@
 "use client"
 
+import { assetInline } from "@/lib/asset-label"
 import { withBase } from "@/lib/base-path"
 import { useEffect, useMemo, useRef, useState } from "react"
 import type * as Leaflet from "leaflet"
@@ -21,7 +22,7 @@ function popupHtml(p: MapPoint): string {
   const gps = gpsPointLines(p)
   const lines = [
     `<div style="font-weight:600;margin-bottom:2px">${escapeHtml(p.name)}</div>`,
-    `<div>${escapeHtml(KIND_LABEL[iconKind(p)])} · Инв. № ${escapeHtml(p.inv_number)}${p.section_name ? ` · ${escapeHtml(p.section_name)}` : ""}</div>`,
+    `<div><b>${escapeHtml(p.name)}</b></div><div>${escapeHtml(KIND_LABEL[iconKind(p)])} · Инв. № ${escapeHtml(p.inv_number)}${p.section_name ? ` · ${escapeHtml(p.section_name)}` : ""}</div>`,
     p.status_name ? `<div>${escapeHtml(p.status_name)}</div>` : "",
     trainText(p) ? `<div>${escapeHtml(trainText(p) as string)}</div>` : "",
     `<div>Источник: ${SOURCE_LABEL[p.source]}${p.source !== "gtk" ? (p.online ? " · на связи" : " · нет связи") : ""}</div>`,
@@ -42,7 +43,7 @@ function trainPopupHtml(t: LiveTrain, focus?: FormationVehicle): string {
   const rows = [
     `<div style="font-weight:600">⚡ ${escapeHtml(trainCaption(t))}</div>`,
     focus ? `<div style="margin-top:2px">Выбран: <b>${escapeHtml(focus.label ?? "вагон другого участка")}</b>${focus.role === "wagon" ? ` · ${focus.ord}-й от локомотива` : ""}</div>` : "",
-    `<div style="margin-top:4px">${t.loco_asset_id ? link(t.loco_asset_id, `Локомотив ${t.loco_inv_number ?? ""}`) : ""}</div>`,
+    `<div style="margin-top:4px">${t.loco_asset_id ? link(t.loco_asset_id, `Локомотив Инв. № ${t.loco_inv_number ?? ""}`) : ""}</div>`,
     `<div style="margin-top:4px;width:300px;display:flex;flex-wrap:wrap;gap:2px 8px">${wagons.slice(0, 18).map((v) => link(v.asset_id, `${v.ord}. ${v.label ?? "?"}`)).join("")}${wagons.length > 18 ? `<span style="color:#6b7280">и ещё ${wagons.length - 18}</span>` : ""}</div>`,
     t.heading_known ? "" : `<div style="margin-top:4px;color:#92400e">Направление не записано: состав нарисован условно.</div>`,
   ]
@@ -157,7 +158,7 @@ export function OsmAssetMap({ points, trains, selectedId, onSelect, onError }: P
     markersRef.current.clear()
     const created: Leaflet.Marker[] = []
     for (const p of loose) {
-      const marker = L.marker([p.lat, p.lon], { icon: pointIcon(p, p.asset_id === selectedRef.current), title: `${p.name} (${p.inv_number})` })
+      const marker = L.marker([p.lat, p.lon], { icon: pointIcon(p, p.asset_id === selectedRef.current), title: assetInline(p.name, p.inv_number) })
       marker.on("click", () => { onSelectRef.current(p.asset_id); showPopup(p.lat, p.lon, popupHtml(p)) })
       markersRef.current.set(p.asset_id, marker)
       created.push(marker)
@@ -194,7 +195,7 @@ export function OsmAssetMap({ points, trains, selectedId, onSelect, onError }: P
       L.polyline([[p.lat, p.lon], [p.alt_lat, p.alt_lon]], { color, weight: 2, dashArray: "5 6", opacity: 0.9, interactive: false }).addTo(layer)
       const gps = gpsPointLines(p)
       L.circleMarker([p.alt_lat, p.alt_lon], { radius: 7, color, weight: 2.5, dashArray: "3 3", fillColor: "#fff", fillOpacity: 0.7 })
-        .bindTooltip(`${p.inv_number}: ${p.alt_source === "gtk_gps" ? "GTK GPS" : "Wialon"} (второй трекер)${gps?.other ? ` · ${gps.other.split(": ")[1] ?? ""}` : ""}`)
+        .bindTooltip(`${assetInline(p.name, p.inv_number)}: ${p.alt_source === "gtk_gps" ? "GTK GPS" : "Wialon"} (второй трекер)${gps?.other ? ` · ${gps.other.split(": ")[1] ?? ""}` : ""}`)
         .on("click", () => { onSelectRef.current(p.asset_id); showPopup(p.lat, p.lon, popupHtml(p), 14) })
         .addTo(layer)
     }

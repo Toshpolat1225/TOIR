@@ -1,5 +1,6 @@
 "use client"
 
+import { assetInline } from "@/lib/asset-label"
 import Link from "next/link"
 import { useParams } from "next/navigation"
 import { useEffect, useState } from "react"
@@ -39,7 +40,7 @@ export default function LocoPage() {
           {card.asset.status_name && <Badge tone="blue">{card.asset.status_name}</Badge>}
           {w && <Badge tone={online ? "green" : "gray"}>{online ? "на связи (Wialon)" : `Wialon: ${dt(w.last_message_at)}`}</Badge>}
         </div>
-        <h1 className="mt-1 text-3xl font-bold" data-testid="loco-title">{card.asset.inv_number}</h1>
+        <h1 className="mt-1 text-3xl font-bold" data-testid="loco-title">{assetInline(card.asset.name, card.asset.inv_number)}</h1>
         <p className="mt-1 text-sm text-blue-100/80">{[card.asset.model_name, card.asset.section_name, card.gtk?.garage_number ? `гаражный № ${card.gtk.garage_number}` : null].filter(Boolean).join(" · ")}</p>
         <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
           {[["Составов за период", fmt(card.period.trips)], ["Перевезено", tonnesCompact(card.period.tonnes)], ["Вагонов в составе", card.avg_cars ? fmt(card.avg_cars, 1) : "—"], ["За всё время", tonnesCompact(card.all_time.tonnes)]]

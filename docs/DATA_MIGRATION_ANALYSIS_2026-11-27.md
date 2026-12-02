@@ -16,7 +16,7 @@ Hech narsa bazaga yozilmadi. Bu hujjat faqat o'qish va tahlil natijasi.
 | вагон/ЖДЦ-2 ВРП готов.xlsx | ЖДЦ-2 vagonlari, проф. ремонт | Eski, jurnal bor (52 inv topilmagan) | ВРП | Yo'q (faqat qayta yuklash) |
 | вагон/Электрон картотека ВАГОН 2026надзор.xls | 907 vagon, ДР va КР sanalari (Excel), срок службы, продление, technical decision raqami | **YANGI, eng to'liq manba** | ДР, КР, срок | Ha (ustuvorlik) |
 | вагон/Norma_2027 ИНТЕРВАЛ РЕМОНТ.xlsx | Vagon turi × yosh oralig'i → ta'mir intervali (ЖДЦ-1/ЖДЦ-2, ВРП/ПТОВ) | **YANGI** | vagon intervallari (yangi qatorlar) | Ha (intervallarni qo'shish) |
-| вагон/Norma_2027 йиғма норма + ДР/КР 2027 (2ВС-105, 6ВС-60, платформа, цистерна) | Vagon material normalari 2027 | Eski, csv bilan yuklangan (8 ta) | norms | Yo'q |
+| вагон/Norma_2027 йигма норма + ДР/КР 2027 (2ВС-105, 6ВС-60, платформа, цистерна) | Vagon material normalari 2027 | Eski, csv bilan yuklangan (8 ta) | norms | Yo'q |
 | вагон/Норма расхода на ДР/КР хоппер-дозатор 2027 | Хоппер-дозатор 2027 | **YANGI emas, lekin yuklanmagan** | norms | Yo'q, faqat yuklash |
 | вагон/Норма_2026_* (1-ТЙЦ ПТОВ, Проф.ремонт 2ВС-105, 6ВС-60, хоппер) | 2026 normalari | Yuklanmagan, 2027 dan eski | norms | Ha: 2027 bilan almashtiriladimi? |
 | Последние ремонты локомотивов УПЖТ 2026.xls | Teplovoz ТР-1/ТР-3/КР-2 sanalari | Eski: jurnal bor | last repair | Yo'q (qayta yuklash) |

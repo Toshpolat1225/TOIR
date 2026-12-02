@@ -24,7 +24,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import aliased
 
 from app.core.config import settings
-from app.models.assets import FixedAsset
+from app.models.assets import FixedAsset, fixed_asset_name_expression
 from app.models.gtk import GtkCarriage
 from app.models.scales import ScaleCargo, ScalePost, ScaleTrain, ScaleTrainCarriage
 from app.schemas import scales as schemas
@@ -106,6 +106,7 @@ def _trip_select(**filters):
         select(
             t.id.label("train_id"), t.started_at, ScalePost.code.label("post_code"), tc.asset_id, FixedAsset.inv_number,
             tc.carriage_gtk_id, GtkCarriage.name.label("gtk_name"), GtkCarriage.inventory_number.label("gtk_inventory_number"),
+            fixed_asset_name_expression().label("asset_name"),
             tc.unit_position.label("position"), tonnes.label("tonnes"), basis.label("basis"), t.loco_number, t.loco_asset_id,
             loco.inv_number.label("loco_inv_number"), ScaleCargo.name.label("cargo_name"), t.excavator, t.net_total_t.label("train_total_t"),
             wagon.label("wagon"), ScalePost.capacity_norm_t.label("capacity"),
@@ -150,7 +151,7 @@ async def wagon_totals(
     groups = (
         _joined(
             select(
-                tc.carriage_gtk_id, tc.asset_id, FixedAsset.inv_number, GtkCarriage.name.label("gtk_name"),
+                tc.carriage_gtk_id, tc.asset_id, FixedAsset.inv_number, func.max(fixed_asset_name_expression()).label("asset_name"), GtkCarriage.name.label("gtk_name"),
                 GtkCarriage.inventory_number.label("gtk_inventory_number"), wagon.label("wagon"), trips.label("trips"),
                 sum_t.label("tonnes"), func.count(tc.net_t).label("own_trips"), last_at.label("last_at"),
             )
@@ -169,7 +170,7 @@ async def wagon_totals(
         tonnes_value = Decimal(str(r.tonnes)).quantize(Decimal("0.01"))
         items.append(
             schemas.WagonTotalRead(
-                asset_id=r.asset_id, inv_number=r.inv_number, carriage_gtk_id=r.carriage_gtk_id,
+                asset_id=r.asset_id, inv_number=r.inv_number, asset_name=r.asset_name, carriage_gtk_id=r.carriage_gtk_id,
                 gtk_name=r.gtk_name, gtk_inventory_number=r.gtk_inventory_number, trips=r.trips, tonnes=tonnes_value,
                 avg_tonnes=(tonnes_value / r.trips).quantize(Decimal("0.01")) if r.trips else None, own_trips=r.own_trips, last_at=r.last_at,
             )

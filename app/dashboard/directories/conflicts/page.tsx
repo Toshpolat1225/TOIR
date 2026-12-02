@@ -17,7 +17,7 @@ const FIELD_LABELS: Record<string, string> = {
   model_id: "Модель",
   number: "Номер",
   serial_number: "Серийный номер",
-  inv_number: "Инвентарный номер",
+  inv_number: "Инв. №",
   accounting_inv_number: "Бухгалтерский инв. номер",
   commissioned_at: "Дата ввода в эксплуатацию",
   year_built: "Год постройки",
@@ -59,7 +59,7 @@ function displayValue(value: unknown): string {
 
 function assetLabel(type: string, inv: string, serial?: string | null): string {
   const name = ASSET_TYPE_LABELS[type] || type
-  return `${name} ${serial ? `${serial}-` : ""}${inv}`
+  return `${name} · Инв. № ${inv}${serial ? ` · зав. № ${serial}` : ""}`
 }
 
 function sinceText(iso: string): string {

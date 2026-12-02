@@ -205,6 +205,7 @@ class WagonTripRead(BaseModel):
     post_code: str
     asset_id: UUID | None
     inv_number: str | None
+    asset_name: str | None = None
     carriage_gtk_id: int
     gtk_name: str | None
     gtk_inventory_number: str | None
@@ -231,6 +232,7 @@ class WagonTripPage(BaseModel):
 class WagonTotalRead(BaseModel):
     asset_id: UUID | None
     inv_number: str | None
+    asset_name: str | None = None
     carriage_gtk_id: int
     gtk_name: str | None
     gtk_inventory_number: str | None

@@ -158,7 +158,7 @@ function BatchItems({ batch, canManage, onChanged }: { batch: DataMigrationBatch
   )
 
   const revert = async (item: DataMigrationItem) => {
-    if (!window.confirm(`Откатить значение для ${item.inv_number ?? "—"}?\nБыло до миграции: ${fmtDate(item.old_value)}.`)) return
+    if (!window.confirm(`Откатить значение для Инв. № ${item.inv_number ?? "—"}?\nБыло до миграции: ${fmtDate(item.old_value)}.`)) return
     try {
       await api.dataMigrations.revert(item.id)
       await Promise.all([load(), onChanged()])
@@ -215,7 +215,7 @@ function BatchItems({ batch, canManage, onChanged }: { batch: DataMigrationBatch
               const drift = r.status === "applied" && r.current_value !== r.new_value
               return (
                 <tr key={r.id} className="border-t border-gray-100 dark:border-gray-800" data-testid="migration-row">
-                  <td className="p-2 font-medium tabular-nums">{r.inv_number ?? "—"}</td>
+                  <td className="p-2 font-medium tabular-nums">{r.inv_number ? `Инв. № ${r.inv_number}` : "—"}</td>
                   <td className="p-2 tabular-nums">{r.serial_number ?? "—"}</td>
                   <td className="p-2">{r.asset_name ?? "—"} <span className="text-xs text-gray-400">{TYPE_LABELS[r.asset_type ?? ""] ?? ""}</span></td>
                   <td className="p-2">{r.section_name ?? "—"}</td>

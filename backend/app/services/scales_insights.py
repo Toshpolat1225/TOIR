@@ -159,7 +159,7 @@ async def overview(db: AsyncSession, days: int) -> s.Overview:
         db, q=None, date_from=start, date_to=end, post=None, cargo_code=None, only_linked=False, sort_by="tonnes", descending=True, limit=8, offset=0
     )
     top_wagons = [
-        s.WagonTop(asset_id=w.asset_id, carriage_gtk_id=w.carriage_gtk_id, label=w.inv_number or w.gtk_inventory_number or w.gtk_name or f"GTK {w.carriage_gtk_id}", trips=w.trips, tonnes=w.tonnes)
+        s.WagonTop(asset_id=w.asset_id, carriage_gtk_id=w.carriage_gtk_id, asset_name=w.asset_name, inv_number=w.inv_number, label=(f"Инв. № {w.inv_number}" if w.inv_number else (w.gtk_inventory_number or w.gtk_name or f"GTK {w.carriage_gtk_id}")), trips=w.trips, tonnes=w.tonnes)
         for w in totals_page.items
     ]
 
@@ -397,7 +397,7 @@ async def loco_card(db: AsyncSession, asset_id: UUID, days: int) -> s.LocoCard:
     top_wagons = sorted(
         (
             s.WagonTop(
-                asset_id=v[0].asset_id, carriage_gtk_id=k, label=v[0].inv_number or v[0].gtk_inventory_number or v[0].gtk_name or f"GTK {k}",
+                asset_id=v[0].asset_id, carriage_gtk_id=k, asset_name=v[0].asset_name, inv_number=v[0].inv_number, label=(f"Инв. № {v[0].inv_number}" if v[0].inv_number else (v[0].gtk_inventory_number or v[0].gtk_name or f"GTK {k}")),
                 trips=len(v), tonnes=_q2(sum((Decimal(str(x.tonnes)) for x in v if x.tonnes is not None), D0)),
             )
             for k, v in grouped.items()

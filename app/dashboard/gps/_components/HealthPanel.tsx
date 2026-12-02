@@ -1,5 +1,6 @@
 "use client"
 
+import { assetInline } from "@/lib/asset-label"
 import { HEALTH_HINT, HEALTH_LABEL, HEALTH_ORDER, healthColor, okShareText } from "@/lib/gps-analytics"
 import { ageMinText, kmText, type GpsHealthPage } from "@/lib/gps-view"
 import { Loader2 } from "@/components/ui/icons"
@@ -46,7 +47,7 @@ export function HealthPanel({
                       className={`flex w-full min-w-0 items-center gap-3 rounded-lg px-2 py-2 text-left hover:bg-gray-50 dark:hover:bg-gray-800/60 ${selectedId === r.asset_id ? "bg-indigo-50 dark:bg-indigo-950/40" : ""}`}
                     >
                       <div className="min-w-0 flex-1">
-                        <div className="flex flex-wrap items-center gap-2"><b className="text-sm text-gray-900 dark:text-white">{r.inv_number}</b><HealthChip health={r.health.health_class} />{r.anomaly && <span className="text-[11px] text-rose-600">{r.anomaly === "frozen" ? "координата застыла" : r.anomaly === "silent" ? "молчит" : r.anomaly}</span>}</div>
+                        <div className="flex flex-wrap items-center gap-2"><b className="text-sm text-gray-900 dark:text-white">{assetInline(r.name, r.inv_number)}</b><HealthChip health={r.health.health_class} />{r.anomaly && <span className="text-[11px] text-rose-600">{r.anomaly === "frozen" ? "координата застыла" : r.anomaly === "silent" ? "молчит" : r.anomaly}</span>}</div>
                         <div className="truncate text-xs text-gray-500 dark:text-gray-400">{r.name}{r.section_name ? ` · ${r.section_name}` : ""} · {okShareText(r.health)}</div>
                         <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-gray-100 dark:bg-gray-800" aria-hidden><div className="h-full rounded-full" style={{ width: `${Math.round(share * 100)}%`, background: healthColor(r.health.health_class) }} /></div>
                       </div>

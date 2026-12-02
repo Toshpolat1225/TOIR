@@ -1,5 +1,7 @@
 "use client"
 
+import { assetInline } from "@/lib/asset-label"
+import { AssetTitle } from "@/components/fixed-assets/asset-title"
 import Link from "next/link"
 import { useParams } from "next/navigation"
 import { useEffect, useState } from "react"
@@ -99,7 +101,7 @@ export default function TrainPage() {
         <Panel title="Кто тянул" hint="локомотив и его связи">
           <dl className="grid grid-cols-2 gap-x-4 gap-y-3">
             <Fact label="Номер, набранный оператором">{card.loco_number ?? "не указан"}</Fact>
-            <Fact label="Определён как">{card.loco ? <Link className="text-blue-600 hover:underline dark:text-blue-400" href={locoHref(card.loco.asset_id)}>{card.loco.inv_number} · {card.loco.model_name ?? card.loco.asset_type_name}</Link> : "не определён"}</Fact>
+            <Fact label="Определён как">{card.loco ? <Link className="text-blue-600 hover:underline dark:text-blue-400" href={locoHref(card.loco.asset_id)}>{assetInline(card.loco.name, card.loco.inv_number)} · {card.loco.model_name ?? card.loco.asset_type_name}</Link> : "не определён"}</Fact>
             <Fact label="Участок">{card.loco?.section_name ?? "—"}</Fact>
             <Fact label="Статус ОС">{card.loco?.status_name ?? "—"}</Fact>
             <Fact label="Локомотив в GTK">{card.gtk_loco ? `${card.gtk_loco.name ?? ""} (гар. ${card.gtk_loco.garage_number ?? "—"})` : "—"}</Fact>
@@ -140,7 +142,7 @@ export default function TrainPage() {
                 <tr key={`${u.position}-${i}`} data-testid="unit-row" className="border-t border-gray-100 dark:border-gray-800">
                   <td className="px-2 py-1.5">{u.position}</td>
                   <td className="px-2 py-1.5">{u.kind === "traction" ? <Badge tone="blue">тяга</Badge> : "вагон"}</td>
-                  <td className="px-2 py-1.5">{u.carriage_gtk_id !== null ? <Link className="text-blue-600 hover:underline dark:text-blue-400" href={wagonHref({ asset_id: u.asset_id, carriage_gtk_id: u.carriage_gtk_id })}>{u.inv_number ?? u.carriage_name ?? `GTK ${u.carriage_gtk_id}`}</Link> : <span className="text-gray-400">—</span>}</td>
+                  <td className="px-2 py-1.5">{u.carriage_gtk_id !== null ? <Link className="text-blue-600 hover:underline dark:text-blue-400" href={wagonHref({ asset_id: u.asset_id, carriage_gtk_id: u.carriage_gtk_id })}><AssetTitle name={u.carriage_name ?? `GTK ${u.carriage_gtk_id}`} invNumber={u.inv_number} /></Link> : <span className="text-gray-400">—</span>}</td>
                   <td className="px-2 py-1.5 tabular-nums">{fmt(u.gross_t, 1)}</td><td className="px-2 py-1.5 tabular-nums">{fmt(u.tare_t, 1)}</td>
                   <td className={`px-2 py-1.5 font-semibold tabular-nums ${n(u.net_t) > n(u.capacity_t || 105) && u.kind === "dump" ? "text-rose-600" : ""}`}>{u.kind === "traction" ? "—" : fmt(u.net_t, 1)}</td>
                   <td className="px-2 py-1.5 tabular-nums">{u.kind === "traction" ? "—" : fmt(u.overload_t, 1)}</td><td className="px-2 py-1.5 tabular-nums">{fmt(u.speed_kmh, 1)}</td>

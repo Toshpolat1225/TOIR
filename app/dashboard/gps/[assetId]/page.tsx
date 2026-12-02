@@ -1,5 +1,6 @@
 "use client"
 
+import { assetInline } from "@/lib/asset-label"
 import Link from "next/link"
 import { useParams } from "next/navigation"
 import { useEffect, useMemo, useState } from "react"
@@ -83,7 +84,7 @@ export default function GpsDetailPage() {
         <div className="flex min-w-0 flex-wrap items-center gap-1 text-sm text-blue-600 dark:text-blue-400">
           <Link href="/dashboard/gps" className="inline-flex items-center gap-1 hover:underline"><ArrowLeft className="h-4 w-4" /> GPS: Wialon ↔ GTK</Link>
           <span className="text-gray-400">/</span>
-          <span className="truncate text-gray-700 dark:text-gray-200">{row.inv_number}</span>
+          <span className="truncate text-gray-700 dark:text-gray-200">{assetInline(row.name, row.inv_number)}</span>
         </div>
         <div className="flex flex-wrap items-center gap-2 text-sm">
           <span className="text-gray-500">Таблица:</span>
@@ -101,7 +102,7 @@ export default function GpsDetailPage() {
         <div className="relative flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-center">
           <div className="min-w-0">
             <div className="text-xs uppercase tracking-wide text-sky-100/70">{row.asset_type_name ?? "Локомотив"}{row.model_name ? ` · ${row.model_name}` : ""}{row.section_name ? ` · ${row.section_name}` : ""}</div>
-            <h1 className="truncate text-2xl font-bold sm:text-3xl">{row.inv_number} · {row.name}</h1>
+            <h1 className="truncate text-2xl font-bold sm:text-3xl">{assetInline(row.name, row.inv_number)}</h1>
             <div className="mt-2 flex flex-wrap items-center gap-2"><PositionChip verdict={verdict} /><span data-testid="gps-detail-health"><HealthChip health={row.health?.health_class} /></span><span className="text-sm text-sky-100/80">{row.explanation ?? POSITION_HINT[verdict]}</span></div>
             {row.health && <p className="mt-1 text-xs text-sky-100/70">Трекер GTK за окно: {okShareText(row.health)}{row.health.km_lost_m > 0 ? ` · потеряно ${kmText(row.health.km_lost_m)}` : ""}</p>}
           </div>

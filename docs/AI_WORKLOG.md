@@ -681,3 +681,25 @@ Rassvet (qum+terrakota) va Sakura (atirgul+siren): CSS tokenlar + hover/active/k
 ## 2026-12-02 — «test» interval o'chirildi (prod-like toir_local)
 - Oldin: 229 ta reja (hammasi scheduled, nariad yo'q), baseline 0. Zaxira: GitHub\back\TOIR_paket\test_interval_plan_backup.csv va test_interval_backup.csv.
 - Tranzaksiyada o'chirildi: 229 reja + 1 interval. Tekshirildi: interval 0, reja 0 (boshqa reja yo'q).
+
+## 2026-12-02 — Инв. номер: единый формат отображения
+- lib/asset-label.ts (assetInline: «Название · Инв. № N») и components/fixed-assets/asset-title.tsx (AssetTitle: название + «Инв. № N» под ним, как в Справочнике ОС). Применено: наряды (список, просмотр, создание), GPS заголовок/панель, ОС GTK и Wialon (привязка), аналитика (прогноз). tsc/eslint/test:unit: проверено; браузер: не проверено.
+## 2026-12-02 — Инв. номер: формат во всей системе (второй проход)
+- Оставшиеся места переведены: GPS (заголовки, панель, метки карты), вагоны, локомотив, ГГМ/карта (Google и OSM попапы: название + «Инв. № »), аналитика, ТО (средний пробег: одна колонка «Наименование / Номер»), отчёты (реестр), интервалы/конфликты, подсказки наряда, Wialon. tsc, eslint, test:unit 191 pass, next build — проверено. Браузер — нет.
+## 2026-12-02 — Инв. номер: последний проход (vagon/tarix sarlavhalari)
+- scales/wagon va map/history sarlavhalari: «Название · Инв. № …». tsc, eslint, test:unit (191), next build — proverka qilindi.
+## 2026-12-02 — GPS vagonlar va весы: inv-only qatorlar
+- gps/wagons: ro'yxat havolasi «Название / Инв. №» (AssetTitle). scales/train: vagon nomi + Инв. №; lokomotiv «Название · Инв. №». tsc, eslint, next build: proverka qilindi. Brauzer: yo'q.
+## 2026-12-02 — Инв. номер: qolgan «faqat raqam» joylar
+- Import oldindan ko'rish jadvali, migratsiya, GPS (vagon havolasi, lokomotiv), GTK, hisobot reestri, xarita vagon ro'yxati, Wialon bog'lanish, vagon tooltip'i, tasdiqlash oynasi: «Инв. № …» bilan. tsc, eslint, test:unit, next build: proverka qilindi. Brauzer: yo'q. Ataylab qoldirildi: tmc inv_no (TMC kodi, ОС emas), lokomotiv tartib raqami (весы ro'yxati).
+## 2026-12-02 — Формы ОС: «Инв. №» вместо «Инвентарный номер»
+- Форма ОС (поле и создание), import-сообщения, фильтр, Wialon создание ОС, конфликты, ГТК (шапка и ошибка), реестр. ТМЦ-формы (TmcModal, табель ТМЦ) не менялись — это не ОС. tsc, eslint, test:unit 191, next build — проверено. Браузер — нет.
+## 2026-12-02 — Весы (/dashboard/scales): вагоны и локомотивы в формате «Название / Инв. №»
+- lib/scales-view: wagonTitle(), wagonLabel() -> «Название · Инв. № N» (test 8 pass). WagonLedger: вагон в таблицах — две строки (название + Инв. №); локомотив — «Инв. № …».
+- backend scales_insights: label топ-вагонов/локомотивов = «Инв. № N» (тест test_scales_insights обновлён; pg-тест НЕ запускался).
+- tsc, eslint, test:unit 191, next build — проверено. Браузер — нет.
+## 2026-12-02 — Весы: вагон = Наименование ОС / Инв. №
+- Бэкенд: в выборках вагонов (поездки, итоги) и топ-вагонов добавлен asset_name (то же «Наименование», что в Справочнике ОС: fixed_asset_name_expression); GTK-имя — только для не привязанных вагонов. top_wagons: asset_name, inv_number.
+- Фронт: вагон = ОС-наименование / Инв. №; топ-вагоны — «Название · Инв. № …».
+- Проверено: backend pytest 969 passed (PostgreSQL 16, чистая миграция до 0046); tsc, eslint, test:unit, next build. Браузер — нет. Тест GTK-контракта: текст «Инвентарный номер уже занят» возвращён.
+- Весы: wagonTitle() endi asset_name (ОС Наименование) ni ishlatadi; oldin GTK nomi qolgan edi (tuzatildi). tsc, eslint, test, build — proverka qilindi.

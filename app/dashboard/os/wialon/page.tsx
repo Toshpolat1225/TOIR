@@ -1,5 +1,6 @@
 "use client"
 
+import { assetInline } from "@/lib/asset-label"
 import { withBase } from "@/lib/base-path"
 import { useCallback, useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
@@ -181,13 +182,13 @@ export default function WialonUnitsPage() {
             <section className="mt-4 rounded-xl border border-gray-200 p-4 dark:border-gray-700">
               <h3 className="mb-3 text-sm font-semibold">Предполагаемые основные средства</h3>
               {selected.linked_asset && <p className="mb-3 rounded-lg bg-emerald-50 p-3 text-sm text-emerald-800 dark:bg-emerald-950/30 dark:text-emerald-300">
-                Привязано: {selected.linked_asset.name} · {selected.linked_asset.inv_number}
+                Привязано: {assetInline(selected.linked_asset.name, selected.linked_asset.inv_number)}
               </p>}
               {suggestions.length ? <div className="space-y-2">
                 {suggestions.map((suggestion) => <div key={suggestion.asset_id} className="flex items-center justify-between gap-3 rounded-lg bg-gray-50 p-3 dark:bg-gray-800">
                   <div className="min-w-0">
                     <p className="truncate text-sm font-medium">{suggestion.name}</p>
-                    <p className="text-xs text-gray-500">{suggestion.inv_number} · {suggestion.series || suggestion.asset_type}</p>
+                    <p className="text-xs text-gray-500">{assetInline(suggestion.name, suggestion.inv_number)} · {suggestion.series || suggestion.asset_type}</p>
                   </div>
                   {canWrite && !selected.linked_asset && <Button size="sm" disabled={savingAsset} onClick={() => void linkAsset(suggestion)}>Привязать</Button>}
                 </div>)}
@@ -199,7 +200,7 @@ export default function WialonUnitsPage() {
                 <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold"><Train className="h-4 w-4"/>Создать ОС</h3>
                 <div className="space-y-3">
                   <Input aria-label="Наименование ОС" value={assetName} onChange={(event) => setAssetName(event.target.value)} placeholder="Наименование"/>
-                  <Input aria-label="Инвентарный номер" value={inventoryNumber} onChange={(event) => setInventoryNumber(event.target.value)} placeholder="Инвентарный номер"/>
+                  <Input aria-label="Инв. №" value={inventoryNumber} onChange={(event) => setInventoryNumber(event.target.value)} placeholder="Инв. №"/>
                   <select aria-label="Тип ОС" required value={assetType} onChange={(event) => setAssetType(event.target.value as typeof assetType)} className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm dark:border-gray-700 dark:bg-gray-800">
                     <option value="" disabled>Выберите тип</option>
                     <option value="locomotive">Локомотив</option>
@@ -251,7 +252,7 @@ export default function WialonUnitsPage() {
                 <td className="px-4 py-3 text-sm">{unit.speed ?? "—"}</td>
                 <td className="px-4 py-3 text-xs">{unit.last_message_at ? new Date(unit.last_message_at).toLocaleString("ru-RU") : "—"}</td>
                 <td className="px-4 py-3 text-xs">{connectionLabel(unit)}</td>
-                <td className="px-4 py-3 text-xs">{unit.linked_asset?.inv_number ?? "Не привязан"}</td>
+                <td className="px-4 py-3 text-xs">{unit.linked_asset ? assetInline(unit.linked_asset.name, unit.linked_asset.inv_number) : "Не привязан"}</td>
               </tr>) : <tr><td colSpan={7} className="px-4 py-10 text-center text-sm text-gray-500">{error ? "Ошибка загрузки списка." : "Единиц Wialon не найдено."}</td></tr>}
           </tbody>
         </table>

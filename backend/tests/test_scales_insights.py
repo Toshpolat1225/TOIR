@@ -106,7 +106,7 @@ async def test_cards_and_overview_join_scales_gtk_assets_and_maintenance():
             loco_view = await insights.loco_card(db, loco, 7)
             assert (loco_view.period.trips, loco_view.period.tonnes, loco_view.avg_cars) == (2, Decimal("600.00"), Decimal("3.00"))
             assert loco_view.numbers_used == [garage] and loco_view.gtk and loco_view.gtk.garage_number == garage and loco_view.wialon is None
-            assert loco_view.top_wagons[0].label == f"IN-W2-{tag}" and loco_view.top_wagons[0].tonnes == Decimal("210.00") and loco_view.top_wagons[0].trips == 2
+            assert loco_view.top_wagons[0].label == f"Инв. № IN-W2-{tag}" and loco_view.top_wagons[0].tonnes == Decimal("210.00") and loco_view.top_wagons[0].trips == 2
             assert loco_view.maintenance.trips_since == 2 and [t.cars for t in loco_view.recent] == [3, 3]
             for call in (insights.wagon_card(db, asset_id=loco, carriage_gtk_id=None, days=7), insights.loco_card(db, w1, 7)):
                 with pytest.raises(HTTPException) as wrong:

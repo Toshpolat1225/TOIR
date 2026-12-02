@@ -223,7 +223,7 @@ export function TrainStrip({ units }: { units: UnitRow[] }) {
                 <div className="absolute inset-0 flex items-center justify-center text-sm font-semibold text-white mix-blend-normal drop-shadow">{fmt(u.net_t, 0)}</div>
               </div>
               <div className="w-full truncate text-center text-[11px] leading-tight text-gray-600 dark:text-gray-300">
-                поз. {u.position}<br />{u.inv_number ?? u.carriage_name ?? <span className="text-gray-400">вагон не определён</span>}
+                поз. {u.position}<br />{u.inv_number ? `Инв. № ${u.inv_number}` : (u.carriage_name ?? <span className="text-gray-400">вагон не определён</span>)}
               </div>
             </>
           )

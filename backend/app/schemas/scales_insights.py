@@ -58,6 +58,8 @@ class WagonTop(BaseModel):
     asset_id: UUID | None
     carriage_gtk_id: int
     label: str
+    asset_name: str | None = None
+    inv_number: str | None = None
     trips: int
     tonnes: Decimal
 

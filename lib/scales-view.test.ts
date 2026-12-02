@@ -52,7 +52,7 @@ describe("scales helpers", () => {
 describe("wagon ledger helpers", () => {
   const id = { gtk_inventory_number: null, gtk_name: null, carriage_gtk_id: 77 }
   it("names a wagon by the TOIR number, else the GTK one", () => {
-    assert.equal(wagonLabel({ ...id, inv_number: "18461-38637" }), "18461-38637")
+    assert.equal(wagonLabel({ ...id, inv_number: "18461-38637" }), "Инв. № 18461-38637")
     assert.equal(wagonLabel({ ...id, inv_number: null, gtk_name: "СВ2-115 00018461" }), "СВ2-115 00018461")
     assert.equal(wagonLabel({ ...id, inv_number: null }), "GTK 77")
     assert.equal(isLinked({ asset_id: null }), false)

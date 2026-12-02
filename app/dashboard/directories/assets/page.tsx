@@ -330,7 +330,7 @@ function PassportAndLinks({ assetId, canWrite, sections, types, onUpdated }: {
   const savePassport = async () => {
     if (!asset) return
     if (!asset.inv_number.trim()) {
-      setError("Инвентарный номер обязателен.")
+      setError("Инв. № обязателен.")
       return
     }
     setSaving(true)
@@ -465,7 +465,7 @@ function PassportAndLinks({ assetId, canWrite, sections, types, onUpdated }: {
             <label className="text-xs text-gray-500">Серийный номер
               <input className={fieldCls} value={asset.serial_number ?? ""} disabled={!canWrite} onChange={(event) => update({ serial_number: event.target.value || null })}/>
             </label>
-            <label className="text-xs text-gray-500">Инвентарный номер
+            <label className="text-xs text-gray-500">Инв. №
               <input className={fieldCls} value={asset.inv_number} disabled={!canWrite} onChange={(event) => update({ inv_number: event.target.value })}/>
               {asset.inv_number_is_provisional && <span className="mt-1 inline-block rounded bg-amber-100 px-2 py-0.5 text-amber-800 dark:bg-amber-950 dark:text-amber-300">временный</span>}
             </label>
@@ -1190,8 +1190,8 @@ function AddAssetModal({ onClose, onSave, sections, types, statuses, wialonUnit 
   const handleSave = () => {
     if (!name.trim() || !invNumber.trim() || (!wialonUnit && !commDate.trim())) {
       setError(wialonUnit
-        ? "Заполните обязательные поля: Инвентарный номер и Наименование"
-        : "Заполните обязательные поля: Инвентарный номер, Наименование, Дата ввода")
+        ? "Заполните обязательные поля: Инв. № и Наименование"
+        : "Заполните обязательные поля: Инв. №, Наименование, Дата ввода")
       return
     }
     if (wialonUnit && assetType !== "locomotive" && assetType !== "diesel" && assetType !== "wagon") {
@@ -1289,7 +1289,7 @@ function AddAssetModal({ onClose, onSave, sections, types, statuses, wialonUnit 
               <input value={series} onChange={e => setSeries(e.target.value)} className={inp} placeholder="ЧС7, 61-4440..."/>
             </div>
             <div>
-              <label className={lbl}>Инвентарный номер</label>
+              <label className={lbl}>Инв. №</label>
               <input value={invNumber} onChange={e => setInvNumber(e.target.value)} className={inp} placeholder="ОС-12345"/>
             </div>
           </div>
@@ -1464,7 +1464,7 @@ type ConnectionFilter = "" | "online" | "offline" | "no_unit"
 // UI label -> backend sort field (UNIFIED_SORT_FIELDS in the unified assets repository).
 const SORT_OPTIONS: { value: string; label: string }[] = [
   { value: "name", label: "Наименование" },
-  { value: "inv_number", label: "Инв. номер" },
+  { value: "inv_number", label: "Инв. №" },
   { value: "series", label: "Серия" },
   { value: "asset_type", label: "Тип" },
   { value: "section", label: "Участок" },
@@ -2044,7 +2044,7 @@ export default function OsPage() {
                         <td className="px-3 py-2">{row.row_number}</td>
                         <td className="px-3 py-2">{row.status === "ok" ? "Готово" : row.status === "not_found" ? "Не найдено" : row.status === "ambiguous" ? "Неоднозначно" : row.status === "duplicate" ? "Дубликат" : "Пусто"}</td>
                         <td className="px-3 py-2">{row.asset_name || row.asset_id || "—"}</td>
-                        <td className="px-3 py-2">{row.inv_number || "—"}</td>
+                        <td className="px-3 py-2">{row.inv_number ? `Инв. № ${row.inv_number}` : "—"}</td>
                         <td className="px-3 py-2">{row.accounting_inv_number || "—"}</td>
                         <td className="px-3 py-2">{row.message}</td>
                       </tr>)}
@@ -2104,7 +2104,7 @@ export default function OsPage() {
                         <td className="px-3 py-2">{row.asset_type || "—"}</td>
                         <td className="px-3 py-2">{row.model || "—"}</td>
                         <td className="px-3 py-2">{row.serial_number || "—"}</td>
-                        <td className="px-3 py-2">{row.inv_number || "—"}</td>
+                        <td className="px-3 py-2">{row.inv_number ? `Инв. № ${row.inv_number}` : "—"}</td>
                         <td className="px-3 py-2">{row.section || "—"}</td>
                         <td className="px-3 py-2">{row.wialon_id || "—"}</td>
                         <td className="px-3 py-2">{row.gtk_id || "—"}</td>

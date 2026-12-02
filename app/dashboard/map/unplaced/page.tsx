@@ -1,5 +1,6 @@
 "use client"
 
+import { assetInline } from "@/lib/asset-label"
 import Link from "next/link"
 import { useCallback, useEffect, useState } from "react"
 import { api } from "@/lib/api"
@@ -165,7 +166,7 @@ export default function UnplacedAssetsPage() {
             >
               <div className="min-w-0">
                 <p className="truncate font-semibold text-gray-900 dark:text-white">{item.name}</p>
-                <p className="text-gray-500 dark:text-gray-400">Инв. № {item.inv_number}</p>
+                <p className="text-gray-500 dark:text-gray-400">{assetInline(item.name, item.inv_number)}</p>
                 <p className="text-gray-500 dark:text-gray-400">{[item.asset_type_name, item.section_name, item.status_name].filter(Boolean).join(" · ")}</p>
               </div>
               <div className="min-w-0 space-y-1">

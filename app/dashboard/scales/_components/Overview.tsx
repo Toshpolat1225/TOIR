@@ -1,5 +1,6 @@
 "use client"
 
+import { assetInline } from "@/lib/asset-label"
 import { useEffect, useMemo, useState } from "react"
 import { api } from "@/lib/api"
 import {
@@ -110,7 +111,7 @@ export default function Overview() {
           <HBars
             color="#2563eb"
             items={data.top_locomotives.map((l) => ({
-              key: l.asset_id ?? `n-${l.loco_number}`, label: l.inv_number ? `${l.inv_number} · ${l.model_name ?? "локомотив"}` : `№ ${l.loco_number ?? "?"} (не связан с ОС)`,
+              key: l.asset_id ?? `n-${l.loco_number}`, label: l.inv_number ? `Инв. № ${l.inv_number} · ${l.model_name ?? "локомотив"}` : `№ ${l.loco_number ?? "?"} (не связан с ОС)`,
               value: l.tonnes, hint: `${l.trains} сост. · ${fmt(l.avg_train_t)} т/сост.`,
             }))}
             hrefOf={(key) => (key.startsWith("n-") ? null : locoHref(key))}
@@ -119,7 +120,7 @@ export default function Overview() {
         <Panel title="Вагоны: больше всего тонн" hint="нажмите, чтобы открыть карточку вагона: рейсы, ТО, наработка с последнего ТО">
           <HBars
             color="#10b981"
-            items={data.top_wagons.map((w) => ({ key: wagonKey(w), label: w.label, value: w.tonnes, hint: `${w.trips} рейсов` }))}
+            items={data.top_wagons.map((w) => ({ key: wagonKey(w), label: w.asset_name ? assetInline(w.asset_name, w.inv_number ?? null) : w.label, value: w.tonnes, hint: `${w.trips} рейсов` }))}
             hrefOf={(key) => { const w = data.top_wagons.find((x) => wagonKey(x) === key); return w ? wagonHref(w) : null }}
           />
         </Panel>

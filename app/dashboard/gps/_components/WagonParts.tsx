@@ -34,7 +34,7 @@ export function SegmentTimeline({ segments, width = 900 }: { segments: WagonSegm
         return (
           <g key={`${s.train_gtk_id}-${s.period_from}`}>
             <rect x={b.x} y={y} width={b.w} height={H - 8} rx={5} fill={CONFIDENCE_COLOR[s.confidence] ?? "#94a3b8"} opacity={s.open ? 0.75 : 0.95} stroke={s.open ? "#0f172a" : "none"} strokeDasharray={s.open ? "4 3" : undefined}>
-              <title>{`Состав ${s.train_number ?? s.train_gtk_id} · ${s.loco_inv_number ?? "локомотив неизвестен"} · ${timeText(s.period_from)} – ${s.open ? "сейчас" : timeText(s.period_to)} · ${basisLabel(s.basis)}`}</title>
+              <title>{`Состав ${s.train_number ?? s.train_gtk_id} · ${s.loco_inv_number ? `Инв. № ${s.loco_inv_number}` : "локомотив неизвестен"} · ${timeText(s.period_from)} – ${s.open ? "сейчас" : timeText(s.period_to)} · ${basisLabel(s.basis)}`}</title>
             </rect>
             {b.w > 56 && <text x={b.x + 6} y={y + 13} className="fill-white text-[10px] font-semibold">{`№ ${s.train_number ?? s.train_gtk_id}`}</text>}
           </g>

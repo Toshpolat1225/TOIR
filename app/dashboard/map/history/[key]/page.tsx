@@ -1,5 +1,6 @@
 "use client"
 
+import { assetInline } from "@/lib/asset-label"
 import Link from "next/link"
 import { useParams } from "next/navigation"
 import { useEffect, useMemo, useState } from "react"
@@ -38,7 +39,7 @@ export default function HistoryPage() {
   if (!data) return <div className="p-6 text-sm text-gray-500"><Loader2 className="mr-2 inline h-4 w-4 animate-spin" />Собираю историю…</div>
 
   const isLoco = data.kind === "locomotive"
-  const title = data.asset?.inv_number ?? data.gtk_carriage?.inventory_number ?? data.gtk_carriage?.name ?? "вагон"
+  const title = data.asset ? assetInline(data.asset.name, data.asset.inv_number) : data.gtk_carriage?.inventory_number ?? data.gtk_carriage?.name ?? "вагон"
   const first = data.track.length ? new Date(data.track[0].at).getTime() : null
   const last = data.track.length ? new Date(data.track[data.track.length - 1].at).getTime() : null
   const scrubPoint = scrub !== null ? pointAt(data.track, scrub) : null

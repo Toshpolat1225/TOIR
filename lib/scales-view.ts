@@ -1,4 +1,5 @@
 import { fmtPercent } from "./format.ts"
+import { assetInline } from "./asset-label.ts"
 // Pure helpers of the weighing-scale (Vesovoy) page: labels, tones, texts. No React.
 // Run the tests with: npm run test:unit
 
@@ -184,6 +185,7 @@ export type WagonTrip = {
   post_code: string
   asset_id: string | null
   inv_number: string | null
+  asset_name?: string | null
   carriage_gtk_id: number
   gtk_name: string | null
   gtk_inventory_number: string | null
@@ -201,6 +203,7 @@ export type WagonTrip = {
 export type WagonTotal = {
   asset_id: string | null
   inv_number: string | null
+  asset_name?: string | null
   carriage_gtk_id: number
   gtk_name: string | null
   gtk_inventory_number: string | null
@@ -222,8 +225,17 @@ export const BASIS_LABEL: Record<TripBasis, string> = {
 }
 
 /** The wagon as people know it: the TOIR inventory number, else what GTK calls the carriage. */
-export function wagonLabel(w: { inv_number: string | null; gtk_inventory_number: string | null; gtk_name: string | null; carriage_gtk_id: number }): string {
-  return w.inv_number ?? w.gtk_inventory_number ?? w.gtk_name ?? `GTK ${w.carriage_gtk_id}`
+type WagonIdentity = { inv_number: string | null; asset_name?: string | null; gtk_inventory_number: string | null; gtk_name: string | null; carriage_gtk_id: number }
+
+/** The wagon as «name + inventory number»: the same form as everywhere else in the system (see lib/asset-label.ts). */
+export function wagonTitle(w: WagonIdentity): { name: string | null; inv: string | null } {
+  // the name is the asset's «Наименование» from the asset reference; the GTK name is only the fallback for unlinked carriages
+  return { name: w.asset_name || w.gtk_name || null, inv: w.inv_number ?? w.gtk_inventory_number ?? null }
+}
+
+export function wagonLabel(w: WagonIdentity): string {
+  const { name, inv } = wagonTitle(w)
+  return name || inv ? assetInline(name, inv) : `GTK ${w.carriage_gtk_id}`
 }
 
 export const isLinked = (w: { asset_id: string | null }): boolean => w.asset_id !== null

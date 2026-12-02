@@ -1,5 +1,6 @@
 "use client";
 
+import { assetInline } from "@/lib/asset-label"
 import { useEffect, useState } from "react";
 import { AlertCircle, CheckCircle, Clock, Pencil, X } from "@/components/ui/icons";
 import {
@@ -216,7 +217,7 @@ export function ViewEditOrderModal({
             <div>
               <h2 className="font-semibold text-gray-900 dark:text-white">{order.number}</h2>
               <p className="mt-1 text-xs text-gray-500">
-                {order.asset_name} · {order.asset_inv_number} · {order.section_name}
+                {assetInline(order.asset_name, order.asset_inv_number)} · {order.section_name}
               </p>
               <div className="mt-2 flex flex-wrap items-center gap-2">
                 <span className="rounded-full bg-blue-50 px-2 py-1 text-xs text-blue-700 dark:bg-blue-950 dark:text-blue-300">
@@ -262,8 +263,8 @@ export function ViewEditOrderModal({
                   options={assets.map((asset) => ({
                     value: asset.id,
                     label: asset.name,
-                    hint: asset.inv_number,
-                    display: `${asset.name} · ${asset.inv_number}`,
+                    hint: `Инв. № ${asset.inv_number}`,
+                    display: assetInline(asset.name, asset.inv_number),
                     search: [asset.number, asset.series, asset.serial_number].filter(Boolean).join(" "),
                   }))}
                   onChange={(value) => {

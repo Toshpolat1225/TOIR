@@ -1,5 +1,6 @@
 "use client"
 
+import { AssetTitle } from "@/components/fixed-assets/asset-title"
 import { useEffect, useState } from "react"
 import { api, type AvgDailyMileageDetail, type AvgDailyMileageRow } from "@/lib/api"
 
@@ -118,14 +119,13 @@ function DetailDialog({ row, onClose }: { row: AvgDailyMileageRow; onClose: () =
             <div className="overflow-x-auto rounded-xl border border-gray-200 dark:border-gray-800">
               <table className="w-full text-left text-xs">
                 <thead><tr className="text-gray-500">
-                  <th className="p-2">Инв. №</th><th className="p-2">Название</th><th className="p-2 text-right">Пробег, км</th>
+                  <th className="p-2">Наименование / Номер</th><th className="p-2 text-right">Пробег, км</th>
                   <th className="p-2 text-right">% от макс.</th><th className="p-2">Список</th><th className="p-2">Расчёт за 7 дней</th><th className="p-2 text-right">км/сутки</th>
                 </tr></thead>
                 <tbody>
                   {d.units.map((u) => (
                     <tr key={u.asset_id} className={u.in_small ? "bg-blue-50/60 dark:bg-blue-950/30" : ""}>
-                      <td className="p-2 font-medium">{u.inv_number ?? "—"}</td>
-                      <td className="p-2">{u.name ?? "—"}</td>
+                      <td className="p-2"><AssetTitle name={u.name} invNumber={u.inv_number} /></td>
                       <td className="p-2 text-right">{n(u.mileage)}</td>
                       <td className="p-2 text-right">{n(u.percent_of_max)}%</td>
                       <td className="p-2">{u.in_small ? "малый" : "большой"}</td>

@@ -1,5 +1,6 @@
 "use client"
 
+import { assetInline } from "@/lib/asset-label"
 import { withBase } from "@/lib/base-path"
 import { useEffect, useRef, useState } from "react"
 import { MarkerClusterer } from "@googlemaps/markerclusterer"
@@ -49,7 +50,7 @@ function escapeHtml(text: string): string {
 function infoHtml(p: MapPoint): string {
   const lines = [
     `<div style="font-weight:600;margin-bottom:2px">${escapeHtml(p.name)}</div>`,
-    `<div>Инв. № ${escapeHtml(p.inv_number)}${p.section_name ? ` · ${escapeHtml(p.section_name)}` : ""}</div>`,
+    `<div><b>${escapeHtml(p.name)}</b></div><div>Инв. № ${escapeHtml(p.inv_number)}${p.section_name ? ` · ${escapeHtml(p.section_name)}` : ""}</div>`,
     p.status_name ? `<div>${escapeHtml(p.status_name)}</div>` : "",
     trainText(p) ? `<div>${escapeHtml(trainText(p) as string)}</div>` : "",
     `<div>Источник: ${SOURCE_LABEL[p.source]}${p.source !== "gtk" ? (p.online ? " · на связи" : " · нет связи") : ""}</div>`,
@@ -119,7 +120,7 @@ export function GoogleAssetMap({ apiKey, points, selectedId, onSelect, onError }
         background: markerColor(p), borderColor: "#ffffff", glyphColor: "#ffffff", scale: 0.8,
       })
       const marker = new google.maps.marker.AdvancedMarkerElement({
-        position: { lat: p.lat, lng: p.lon }, title: `${p.name} (${p.inv_number})`, content: pin.element,
+        position: { lat: p.lat, lng: p.lon }, title: assetInline(p.name, p.inv_number), content: pin.element,
       })
       marker.addListener("click", () => onSelect(p.asset_id))
       markersRef.current.set(p.asset_id, marker)

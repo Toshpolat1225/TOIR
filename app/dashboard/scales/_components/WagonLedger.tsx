@@ -1,10 +1,11 @@
 "use client"
 
+import { AssetTitle } from "@/components/fixed-assets/asset-title"
 import { useEffect, useMemo, useState } from "react"
 import Link from "next/link"
 import { api, type WagonLedgerParams } from "@/lib/api"
 import {
-  BASIS_LABEL, dateTimeText, isLinked, ownShareText, tonnesText, tripTonnes, wagonLabel,
+  BASIS_LABEL, dateTimeText, isLinked, ownShareText, tonnesText, tripTonnes, wagonLabel, wagonTitle,
   type WagonTotalPage, type WagonTripPage,
 } from "@/lib/scales-view"
 import { locoHref, trainHref, wagonHref } from "@/lib/scales-insights"
@@ -140,7 +141,7 @@ export default function WagonLedger({ posts }: { posts: { code: string; name: st
             <tbody>
               {(totals?.items ?? []).map((w) => (
                 <tr key={`${w.carriage_gtk_id}-${w.asset_id ?? ""}`} data-testid="wagon-total" className="cursor-pointer border-t border-gray-100 hover:bg-gray-50 dark:border-gray-800 dark:hover:bg-gray-800" onClick={() => open(w)}>
-                  <td className="px-3 py-2 font-medium"><Link className="text-blue-600 hover:underline dark:text-blue-400" href={wagonHref(w)} onClick={(e) => e.stopPropagation()} title="Открыть карточку вагона">{wagonLabel(w)}</Link>{!isLinked(w) && <span className="ml-2 rounded bg-amber-100 px-1.5 py-0.5 text-xs text-amber-800 dark:bg-amber-950 dark:text-amber-300">нет связи с ОС</span>}</td>
+                  <td className="px-3 py-2 font-medium"><Link className="text-blue-600 hover:underline dark:text-blue-400" href={wagonHref(w)} onClick={(e) => e.stopPropagation()} title="Открыть карточку вагона"><AssetTitle name={wagonTitle(w).name} invNumber={wagonTitle(w).inv} /></Link>{!isLinked(w) && <span className="ml-2 rounded bg-amber-100 px-1.5 py-0.5 text-xs text-amber-800 dark:bg-amber-950 dark:text-amber-300">нет связи с ОС</span>}</td>
                   <td className="px-3 py-2">{w.trips}</td>
                   <td className="px-3 py-2 whitespace-nowrap">{tonnesText(w.tonnes)}</td>
                   <td className="px-3 py-2 whitespace-nowrap">{tonnesText(w.avg_tonnes)}</td>
@@ -160,10 +161,10 @@ export default function WagonLedger({ posts }: { posts: { code: string; name: st
               {(trips?.items ?? []).map((t) => (
                 <tr key={`${t.train_id}-${t.carriage_gtk_id}`} data-testid="wagon-trip" className="border-t border-gray-100 dark:border-gray-800">
                   <td className="px-3 py-2 whitespace-nowrap"><Link className="text-blue-600 hover:underline dark:text-blue-400" href={trainHref(t.train_id)} title="Открыть состав">{dateTimeText(t.started_at)}</Link></td>
-                  <td className="px-3 py-2 font-medium"><Link className="hover:underline" href={wagonHref(t)}>{wagonLabel(t)}</Link>{t.position ? <span className="ml-1 text-xs font-normal text-gray-500">поз. {t.position}</span> : null}</td>
+                  <td className="px-3 py-2 font-medium"><Link className="hover:underline" href={wagonHref(t)}><AssetTitle name={wagonTitle(t).name} invNumber={wagonTitle(t).inv} /></Link>{t.position ? <span className="ml-1 text-xs font-normal text-gray-500">поз. {t.position}</span> : null}</td>
                   <td className="px-3 py-2 whitespace-nowrap">{tripTonnes(t)}</td>
                   <td className="px-3 py-2 text-xs text-gray-600 dark:text-gray-400">{BASIS_LABEL[t.basis]}</td>
-                  <td className="px-3 py-2">{t.loco_asset_id ? <Link className="text-blue-600 hover:underline dark:text-blue-400" href={locoHref(t.loco_asset_id)}>{t.loco_number ?? t.loco_inv_number}</Link> : (t.loco_number ?? "—")}{t.loco_inv_number ? <span className="block text-xs text-gray-500">ОС {t.loco_inv_number}</span> : null}</td>
+                  <td className="px-3 py-2">{t.loco_asset_id ? <Link className="text-blue-600 hover:underline dark:text-blue-400" href={locoHref(t.loco_asset_id)}>{t.loco_number ?? t.loco_inv_number}</Link> : (t.loco_number ?? "—")}{t.loco_inv_number ? <span className="block text-xs text-gray-500">Инв. № {t.loco_inv_number}</span> : null}</td>
                   <td className="px-3 py-2">{t.cargo_name ?? "—"}</td>
                   <td className="px-3 py-2">{t.excavator ?? "—"}</td>
                   <td className="px-3 py-2">{t.post_code}</td>

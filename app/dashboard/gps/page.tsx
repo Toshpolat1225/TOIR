@@ -1,4 +1,5 @@
 "use client"
+import { assetInline } from "@/lib/asset-label"
 import { fmtPercent } from "@/lib/format"
 
 import Link from "next/link"
@@ -130,7 +131,7 @@ function GpsPageInner() {
     if (!fix) return []
     return [{
       id: r.asset_id, lat: fix.lat, lon: fix.lon, color: positionColor(r.position.verdict), hollow: !fix.fresh,
-      label: `${r.inv_number} ${r.name} · ${source === "wialon" ? "Wialon" : "GTK"}: ${ageMinText(fix.age_min)} · ${POSITION_LABEL[r.position.verdict]}`,
+      label: `${assetInline(r.name, r.inv_number)} · ${source === "wialon" ? "Wialon" : "GTK"}: ${ageMinText(fix.age_min)} · ${POSITION_LABEL[r.position.verdict]}`,
     }]
   }), [mapRows])
   // «Карта НейроТОиР (единая)»: the point /map/assets draws for each of these locomotives, ringed by the verdict, plus the other tracker's fix as a ghost
@@ -141,10 +142,10 @@ function GpsPageInner() {
     const color = positionColor(p.gps_verdict ?? r.position.verdict)
     const own: GpsMarker = {
       id: r.asset_id, lat: p.lat, lon: p.lon, color, hollow: p.online === false,
-      label: `${r.inv_number} ${r.name} · НейроТОиР: ${p.source === "gtk_gps" ? "GTK GPS" : "Wialon"}${p.gps_diff_m != null ? ` · между трекерами ${distText(p.gps_diff_m)}` : ""} · ${POSITION_LABEL[(p.gps_verdict ?? r.position.verdict) as PositionVerdict] ?? ""}`,
+      label: `${assetInline(r.name, r.inv_number)} · НейроТОиР: ${p.source === "gtk_gps" ? "GTK GPS" : "Wialon"}${p.gps_diff_m != null ? ` · между трекерами ${distText(p.gps_diff_m)}` : ""} · ${POSITION_LABEL[(p.gps_verdict ?? r.position.verdict) as PositionVerdict] ?? ""}`,
     }
     if (p.alt_lat == null || p.alt_lon == null) return [own]
-    return [own, { id: `${r.asset_id}:alt`, selectId: r.asset_id, ghost: true, lat: p.alt_lat, lon: p.alt_lon, color, label: `${r.inv_number} · другой трекер (${p.alt_source === "gtk_gps" ? "GTK GPS" : "Wialon"}), ${ageMinText(p.alt_source === "gtk_gps" ? p.gps_gtk_age_min : p.gps_wialon_age_min)}`, hollow: true }]
+    return [own, { id: `${r.asset_id}:alt`, selectId: r.asset_id, ghost: true, lat: p.alt_lat, lon: p.alt_lon, color, label: `${assetInline(r.name, r.inv_number)} · другой трекер (${p.alt_source === "gtk_gps" ? "GTK GPS" : "Wialon"}), ${ageMinText(p.alt_source === "gtk_gps" ? p.gps_gtk_age_min : p.gps_wialon_age_min)}`, hollow: true }]
   }), [byAsset, mapRows])
   const toirLines = useMemo<GpsLine[]>(() => mapRows.flatMap((r) => {
     const p = byAsset.get(r.asset_id)
@@ -347,7 +348,7 @@ function GpsPageInner() {
                         <div className="flex items-center gap-2">
                           <i className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: positionColor(r.position.verdict) }} />
                           <div className="min-w-0">
-                            <Link href={`/dashboard/gps/${r.asset_id}`} onClick={(e) => e.stopPropagation()} className="font-semibold text-blue-700 hover:underline dark:text-blue-400">{r.inv_number}</Link>
+                            <Link href={`/dashboard/gps/${r.asset_id}`} onClick={(e) => e.stopPropagation()} className="font-semibold text-blue-700 hover:underline dark:text-blue-400">{assetInline(r.name, r.inv_number)}</Link>
                             <div className="max-w-[210px] truncate text-xs text-gray-500 dark:text-gray-400">{r.name}{r.section_name ? ` · ${r.section_name}` : ""}</div>
                           </div>
                         </div>

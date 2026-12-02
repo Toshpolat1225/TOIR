@@ -1,4 +1,5 @@
 "use client"
+import { assetInline } from "@/lib/asset-label"
 import { fmtPercent } from "@/lib/format"
 
 import { PeriodPicker } from "@/components/gps/PeriodPicker"
@@ -57,7 +58,7 @@ export default function WagonDetailPage() {
         <div className="flex min-w-0 flex-wrap items-center gap-1 text-sm text-blue-600 dark:text-blue-400">
           <Link href="/dashboard/gps/wagons" className="inline-flex items-center gap-1 hover:underline"><ArrowLeft className="h-4 w-4" /> Вагоны (по составу)</Link>
           <span className="text-gray-400">/</span>
-          <span className="truncate text-gray-700 dark:text-gray-200">{row.inv_number ?? row.name}</span>
+          <span className="truncate text-gray-700 dark:text-gray-200">{assetInline(row.name, row.inv_number)}</span>
         </div>
         <div className="flex flex-wrap items-center gap-2 text-sm">
           <span className="text-gray-500">Период:</span>
@@ -68,7 +69,7 @@ export default function WagonDetailPage() {
       <header className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-900 via-teal-950 to-sky-900 p-5 text-white shadow-lg sm:p-6">
         <div className="min-w-0">
           <div className="text-xs uppercase tracking-wide text-sky-100/70">{[row.asset_type_name, row.section_name].filter(Boolean).join(" · ") || "Вагон"}{row.asset_id ? "" : " · не привязан к ОС"}</div>
-          <h1 className="truncate text-2xl font-bold sm:text-3xl">{row.inv_number ?? row.name}</h1>
+          <h1 className="truncate text-2xl font-bold sm:text-3xl">{assetInline(row.name, row.inv_number)}</h1>
           <div className="mt-2 flex flex-wrap items-center gap-2 text-sm">
             <ConfidenceChip level={row.confidence} />
             {row.in_train ? <span className="text-sky-100/90">в составе № {row.train_number ?? row.train_gtk_id} с {timeText(row.since)}</span> : <span className="text-sky-100/80">сейчас не в составе</span>}
@@ -126,7 +127,7 @@ export default function WagonDetailPage() {
                 {segments.map((s) => (
                   <tr key={`${s.train_gtk_id}-${s.period_from}`} data-testid="wagon-segment" data-basis={s.basis} data-confidence={s.confidence}>
                     <td className="px-2 py-2 tabular-nums">№ {s.train_number ?? s.train_gtk_id}</td>
-                    <td className="px-2 py-2 text-xs">{s.loco_asset_id ? <Link href={`/dashboard/gps/${s.loco_asset_id}`} className="text-blue-700 hover:underline dark:text-blue-400">{s.loco_inv_number}</Link> : s.loco_inv_number ?? "—"}</td>
+                    <td className="px-2 py-2 text-xs">{s.loco_asset_id ? <Link href={`/dashboard/gps/${s.loco_asset_id}`} className="text-blue-700 hover:underline dark:text-blue-400">Инв. № {s.loco_inv_number}</Link> : (s.loco_inv_number ? `Инв. № ${s.loco_inv_number}` : "—")}</td>
                     <td className="px-2 py-2 text-xs tabular-nums">{timeText(s.period_from)}</td>
                     <td className="px-2 py-2 text-xs tabular-nums">{s.open ? <Chip tone="info">идёт</Chip> : timeText(s.period_to)}</td>
                     {CANDIDATES.map((c) => {

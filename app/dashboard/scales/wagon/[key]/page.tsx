@@ -1,5 +1,6 @@
 "use client"
 
+import { assetInline } from "@/lib/asset-label"
 import Link from "next/link"
 import { useParams } from "next/navigation"
 import { useEffect, useMemo, useState } from "react"
@@ -26,7 +27,7 @@ export default function WagonPage() {
   if (error) return <div className="space-y-3 p-6"><Back /><p role="alert" className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700 dark:border-red-900 dark:bg-red-950 dark:text-red-300">{error}</p></div>
   if (!card) return <div className="p-6 text-sm text-gray-500"><Loader2 className="mr-2 inline h-4 w-4 animate-spin" />Загружаю вагон…</div>
 
-  const title = card.asset?.inv_number ?? card.gtk?.inventory_number ?? card.gtk?.name ?? `GTK ${card.gtk?.carriage_gtk_id}`
+  const title = card.asset ? assetInline(card.asset.name, card.asset.inv_number) : card.gtk?.inventory_number ?? card.gtk?.name ?? `GTK ${card.gtk?.carriage_gtk_id}`
 
   return (
     <div className="mx-auto min-h-screen max-w-[1500px] space-y-4 bg-gray-50 p-5 sm:p-7 dark:bg-gray-950" data-testid="wagon-card">

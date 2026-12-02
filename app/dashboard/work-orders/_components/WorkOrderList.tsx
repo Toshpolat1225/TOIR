@@ -1,5 +1,6 @@
 "use client";
 
+import { assetInline } from "@/lib/asset-label"
 import { AlertCircle, Calendar, Plus, Search, Wrench } from "@/components/ui/icons";
 import type { Employee, FixedAsset, Section, WorkOrder, WorkType } from "@/lib/api";
 import type { WorkOrderTab } from "./types";
@@ -152,7 +153,7 @@ export function WorkOrderList({
         </select>
         <select value={assetId} onChange={(event) => onAssetChange(event.target.value)} className="rounded-md border border-gray-300 bg-white px-3 py-2 text-sm dark:border-gray-700 dark:bg-gray-800">
           <option value="">Все ОС</option>
-          {assets.map((asset) => <option key={asset.id} value={asset.id}>{asset.name} · {asset.inv_number}</option>)}
+          {assets.map((asset) => <option key={asset.id} value={asset.id}>{assetInline(asset.name, asset.inv_number)}</option>)}
         </select>
         <select aria-label="Исполнитель" value={executorId} onChange={(event) => onExecutorChange(event.target.value)} className="rounded-md border border-gray-300 bg-white px-3 py-2 text-sm dark:border-gray-700 dark:bg-gray-800">
           <option value="">Все исполнители</option>
@@ -200,7 +201,7 @@ export function WorkOrderList({
                         )}
                       </div>
                       <p className="mt-2 truncate font-medium text-gray-900 dark:text-white">{order.description}</p>
-                      <p className="mt-1 text-sm text-gray-500">{order.asset_name} · {order.asset_inv_number} · {order.section_name}</p>
+                      <p className="mt-1 text-sm text-gray-500">{assetInline(order.asset_name, order.asset_inv_number)} · {order.section_name}</p>
                       <p className="mt-1 text-xs text-gray-500">
                         {order.repairs.map((repair) => repair.work_type_code).join(", ") || "Без типа ремонта"}
                         {" · "}{employeeName(order.executor_id)}
