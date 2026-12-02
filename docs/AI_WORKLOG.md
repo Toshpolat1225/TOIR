@@ -703,3 +703,4 @@ Rassvet (qum+terrakota) va Sakura (atirgul+siren): CSS tokenlar + hover/active/k
 - Фронт: вагон = ОС-наименование / Инв. №; топ-вагоны — «Название · Инв. № …».
 - Проверено: backend pytest 969 passed (PostgreSQL 16, чистая миграция до 0046); tsc, eslint, test:unit, next build. Браузер — нет. Тест GTK-контракта: текст «Инвентарный номер уже занят» возвращён.
 - Весы: wagonTitle() endi asset_name (ОС Наименование) ni ishlatadi; oldin GTK nomi qolgan edi (tuzatildi). tsc, eslint, test, build — proverka qilindi.
+## 2026-12-02 — Темы оформления: оставлены Полночь, Аметист, Графит, Рассвет, Сакура; убраны Арктика, Океан, Изумруд (components/theme-switcher.tsx, lib/providers.tsx). CSS убранных тем в globals.css не трогали. tsc, eslint, test:unit, build — проверено.

@@ -6,10 +6,7 @@ import { CheckIcon, ChevronDown, Palette } from "@/components/ui/icons"
 import { cn } from "@/lib/utils"
 
 const themes = [
-  { id: "light", label: "Арктика", detail: "Светлая · Синяя", color: "#2563eb" },
   { id: "dark", label: "Полночь", detail: "Тёмная · Синяя", color: "#60a5fa" },
-  { id: "ocean", label: "Океан", detail: "Светлая · Бирюзовая", color: "#0f766e" },
-  { id: "emerald", label: "Изумруд", detail: "Светлая · Зелёная", color: "#15803d" },
   { id: "violet", label: "Аметист", detail: "Светлая · Фиолетовая", color: "#6d28d9" },
   { id: "graphite", label: "Графит", detail: "Тёмная · Серая", color: "#94a3b8" },
   { id: "dawn", label: "Рассвет", detail: "Светлая · Песок и терракота", color: "#c0653a" },
@@ -19,7 +16,8 @@ const themes = [
 export function ThemeSwitcher() {
   const { theme, setTheme } = useTheme()
   const [open, setOpen] = useState(false)
-  const selected = themes.find((item) => item.id === theme) ?? themes[0]
+  // a theme that is no longer offered (or the base look) shows the generic label
+  const selected = themes.find((item) => item.id === theme) ?? { id: "base", label: "Тема", detail: "", color: "#64748b" }
 
   return (
     <div className="relative">
