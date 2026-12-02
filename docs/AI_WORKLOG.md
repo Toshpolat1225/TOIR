@@ -669,3 +669,15 @@ Rassvet (qum+terrakota) va Sakura (atirgul+siren): CSS tokenlar + hover/active/k
 - Ochiq: asosiy bazada nomenklatura 0 ta (toir_local), shuning uchun moslashtirish ishlamaydi; nomenklatura katalogini yaratish qarori kerak. Vagon sanalari qarori hali yo'q (DATA_MIGRATION_ANALYSIS_2026-11-27.md). Prod ga hech narsa yozilmadi.
 - nomenclature_import.py + CLI `nomenclature-import --file … --department … [--apply]`: 1C ведомостдан katalog (artikul -> code, nomi tozalanadi, idempotent). Tekshirildi (bo'sh toza sxema, disposable): dry-run 960, apply 960, qayta ishga tushirish 0; stock-import dry-run 960 moslashdi, apply 960, qoldiq yig'indisi 185 082,696 (parser bilan mos). Testlar: 11 pass.
 - Hali: prod/demo ga yozilmagan; vagon sanalari qarori kutilmoqda.
+
+## 2026-12-02 — Demo to'liq o'chirildi
+- Zaxira: asosiy toir_local (backup_main_20261202.dump, 657 yozuv) va demo arxiv (archive_demo_20261202.dump) — GitHub\back\TOIR_paket da, tekshirildi (pg_restore --list).
+- O'chirildi: backend-demo va frontend-demo konteynerlari, toir-frontend-demo image, toir_demo bazasi, Caddy'dagi /demo bloki (validate: Valid, reload qilindi), docker-compose.demo.yml, .env.demo, docs/DEMO.md, services/demo_seed.py, tests/test_demo_seed_guard.py, cli demo-seed buyrug'i.
+- Saqlab qolindi: base-path, refresh_cookie_path, docker-compose postgres sozlamalari, nomenklatura/stock import, backend/scripts/seed_demo.py (eski e2e yordamchi).
+- Tekshirildi: Caddy validate, asosiy sayt login 200, toir_local ma'lumoti sonlari o'zgarmagan, pytest 32 pass.
+
+## 2026-12-02 — Интервалы ТО: понятная ошибка удаления
+- Удаление интервала, используемого в плане ТО, даёт 409; теперь показывается понятный русский текст с подсказкой отключить интервал (статус «Активен»). Серверная проверка и защита данных не изменены. tsc/eslint: проверено. Браузер: не проверено.
+## 2026-12-02 — «test» interval o'chirildi (prod-like toir_local)
+- Oldin: 229 ta reja (hammasi scheduled, nariad yo'q), baseline 0. Zaxira: GitHub\back\TOIR_paket\test_interval_plan_backup.csv va test_interval_backup.csv.
+- Tranzaksiyada o'chirildi: 229 reja + 1 interval. Tekshirildi: interval 0, reja 0 (boshqa reja yo'q).

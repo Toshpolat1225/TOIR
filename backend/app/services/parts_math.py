@@ -31,7 +31,7 @@ def asset_group(asset_type: str | None) -> str:
 
 
 def demand_department(asset_type: str | None, work_type_code: str | None) -> str:
-    """The department whose norms apply (the same mapping the demo seed uses)."""
+    """The department whose norms apply (the mapping used for the parts analytics)."""
     if asset_type == "diesel":
         return "Участок ПТОЛ"
     if asset_type == "locomotive":

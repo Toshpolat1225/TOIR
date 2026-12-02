@@ -9,7 +9,7 @@ import sys
 from datetime import datetime, timezone
 from decimal import Decimal
 
-from sqlalchemy.exc import DBAPIError, IntegrityError, SQLAlchemyError
+from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -638,32 +638,6 @@ async def _data_migration_import(
     return 0
 
 
-async def _demo_seed(reset: bool = False) -> int:
-    from app.services import demo_seed
-
-    try:
-        async with SessionFactory() as db:
-            if reset:
-                print(json.dumps({"removed": await demo_seed.reset(db)}, ensure_ascii=False, indent=2))
-            counts = None
-            for attempt in range(1, 5):  # the background GTK/Wialon sync can deadlock with the seed: the seed is one transaction, so it is safe to retry
-                try:
-                    counts = await demo_seed.seed(db)
-                    break
-                except DBAPIError as exc:
-                    if "deadlock" not in str(exc).lower() or attempt == 4:
-                        raise
-                    await db.rollback()
-                    print(f"deadlock, retry {attempt}", file=sys.stderr)
-    except (ValueError, SQLAlchemyError) as exc:
-        print(f"Bajarilmadi: {type(exc).__name__}: {exc}", file=sys.stderr)
-        return 2
-    finally:
-        await engine.dispose()
-    print(json.dumps(counts, ensure_ascii=False, indent=2))
-    return 0
-
-
 async def _stock_import(path: str, apply: bool, as_of: str | None, kind: str | None) -> int:
     from datetime import date as _date
 
@@ -911,8 +885,6 @@ def main() -> int:
     migration_parser.add_argument("--field", default="last_maint_date")
     migration_parser.add_argument("--record-only", action="store_true", help="The values are already in the assets: only journal them")
     migration_parser.add_argument("--apply", action="store_true")
-    demo_seed_parser = subparsers.add_parser("demo-seed", help="Load fictional demo data (works ONLY in the database toir_demo; refuses a second run)")
-    demo_seed_parser.add_argument("--reset", action="store_true", help="First remove the earlier demo data (only rows marked as demo), then load it again")
     stock_parser = subparsers.add_parser(
         "stock-import",
         help="Load a 1C export (.xlsx/.csv): stock balances, supplier orders or lead times; dry-run by default",
@@ -997,8 +969,6 @@ def main() -> int:
                 arguments.file, arguments.name, arguments.source_file, arguments.field, arguments.record_only, arguments.apply, arguments.manifest
             )
         )
-    if arguments.command == "demo-seed":
-        return asyncio.run(_demo_seed(reset=arguments.reset))
     if arguments.command == "nomenclature-import":
         return asyncio.run(_nomenclature_import(arguments.file, arguments.department, arguments.apply))
     if arguments.command == "stock-import":

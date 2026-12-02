@@ -17,7 +17,7 @@ def test_age_cohorts_follow_the_documented_rule():
     assert pm.age_cohort(None, TODAY) == "unknown" and pm.age_cohort(0, TODAY) == "unknown"
 
 
-def test_asset_groups_and_departments_match_the_demo_mapping():
+def test_asset_groups_and_departments_mapping():
     assert [pm.asset_group(t) for t in ("diesel", "locomotive", "wagon", "tank_car", "platform", None)] == ["diesel", "locomotive", "wagon", "wagon", "wagon", "wagon"]
     assert pm.demand_department("diesel", "ТО-1") == "Участок ПТОЛ"
     assert pm.demand_department("locomotive", "ТР-1") == "Электровозное депо"

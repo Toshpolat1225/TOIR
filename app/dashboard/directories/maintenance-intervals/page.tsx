@@ -1,7 +1,7 @@
 "use client"
 
 import { useCallback, useEffect, useMemo, useState } from "react"
-import { api, type MaintenanceInterval, type WorkType } from "@/lib/api"
+import { api, ApiHttpError, type MaintenanceInterval, type WorkType } from "@/lib/api"
 import {
   AlertTriangle,
   CheckCircle,
@@ -208,7 +208,12 @@ export default function MaintenanceIntervalsPage() {
       await api.maintenanceIntervals.remove(interval.id)
       await fetchData()
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Не удалось удалить интервал")
+      const status = err instanceof ApiHttpError ? err.status : 0
+      setError(
+        status === 409
+          ? `Интервал «${interval.code}» нельзя удалить: он используется в плане ТО. Нажмите на статус «Активен», чтобы отключить его. Записи плана при этом сохранятся.`
+          : err instanceof Error ? err.message : "Не удалось удалить интервал"
+      )
     }
   }
 
