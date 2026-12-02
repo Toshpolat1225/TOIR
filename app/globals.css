@@ -233,31 +233,7 @@
   --theme-on-accent: #ffffff;
 }
 
-:root[data-theme="ocean"] {
-  color-scheme: light;
-  --theme-canvas: #edf8fa;
-  --theme-surface: #ffffff;
-  --theme-muted: #dceff2;
-  --theme-border: #b7dce1;
-  --theme-foreground: #12333a;
-  --theme-accent: #087e8b;
-  --theme-accent-hover: #086a75;
-  --theme-accent-soft: #d8f1f2;
-  --theme-on-accent: #ffffff;
-}
 
-:root[data-theme="emerald"] {
-  color-scheme: light;
-  --theme-canvas: #f0f7ed;
-  --theme-surface: #ffffff;
-  --theme-muted: #e1efd9;
-  --theme-border: #c7ddba;
-  --theme-foreground: #20331d;
-  --theme-accent: #477a24;
-  --theme-accent-hover: #38621c;
-  --theme-accent-soft: #e4f2dc;
-  --theme-on-accent: #ffffff;
-}
 
 :root[data-theme="violet"] {
   color-scheme: light;

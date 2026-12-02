@@ -1,7 +1,7 @@
 """Queries behind the GPS comparison page: both trackers' live positions, per-day figures and tracks of the locomotives."""
 from __future__ import annotations
 
-from datetime import date, datetime
+from datetime import datetime
 from typing import Any
 from uuid import UUID
 
@@ -12,7 +12,7 @@ from sqlalchemy.orm import aliased
 from app.models.asset_models import AssetModel
 from app.models.asset_source_links import AssetSourceLink
 from app.models.assets import FixedAsset, fixed_asset_name_expression
-from app.models.gtk_gps import GtkGpsDay, GtkGpsRun, GtkGpsUnit
+from app.models.gtk_gps import GtkGpsRun, GtkGpsUnit
 from app.models.localization import FixedAssetTypeTranslation
 from app.models.organization import Section
 from app.models.position_history import AssetPositionHistory
@@ -75,23 +75,6 @@ _DAY_SQL = text(
     FROM w GROUP BY asset_id, day
     """
 ).bindparams(bindparam("ids", expanding=True))
-
-
-async def stored_day_distances(
-    db: AsyncSession, asset_ids: list[UUID], source: str, lo: datetime, hi: datetime, offset_hours: int,
-) -> dict[tuple[UUID, date], tuple[int, int]]:
-    """(asset, local day) -> (metres along the STORED, movement-thinned track, stored points). Same method for both trackers."""
-    if not asset_ids:
-        return {}
-    rows = await db.execute(_DAY_SQL, {"source": source, "ids": asset_ids, "lo": lo, "hi": hi, "off": offset_hours})
-    return {(r.asset_id, r.day): (int(r.metres), int(r.points)) for r in rows}
-
-
-async def gtk_days(db: AsyncSession, gtk_ids: list[int], day_from: date, day_to: date) -> dict[tuple[int, date], GtkGpsDay]:
-    if not gtk_ids:
-        return {}
-    rows = await db.execute(select(GtkGpsDay).where(GtkGpsDay.gtk_id.in_(gtk_ids), GtkGpsDay.day >= day_from, GtkGpsDay.day <= day_to))
-    return {(d.gtk_id, d.day): d for d in rows.scalars()}
 
 
 async def track(db: AsyncSession, asset_id: UUID, source: str, lo: datetime, hi: datetime, limit: int = 20000) -> list[tuple[datetime, float, float, float | None]]:

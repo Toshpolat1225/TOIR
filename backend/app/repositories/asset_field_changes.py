@@ -1,6 +1,6 @@
 from uuid import UUID
 
-from sqlalchemy import func, select
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.asset_field_changes import AssetFieldChange
@@ -10,25 +10,6 @@ from app.models.assets import FixedAsset
 async def add(db: AsyncSession, change: AssetFieldChange) -> None:
     db.add(change)
     await db.flush()
-
-
-async def list_changes(
-    db: AsyncSession, *, status: str, limit: int, offset: int
-) -> tuple[list[AssetFieldChange], int]:
-    filters = (AssetFieldChange.status == status,)
-    total = (
-        await db.execute(
-            select(func.count()).select_from(AssetFieldChange).where(*filters)
-        )
-    ).scalar_one()
-    result = await db.execute(
-        select(AssetFieldChange)
-        .where(*filters)
-        .order_by(AssetFieldChange.created_at.desc(), AssetFieldChange.id.desc())
-        .limit(limit)
-        .offset(offset)
-    )
-    return list(result.scalars().all()), total
 
 
 async def get_change_for_update(

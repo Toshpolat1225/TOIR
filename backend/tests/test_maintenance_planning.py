@@ -1,13 +1,7 @@
 import unittest
 from datetime import date, timedelta
 from decimal import Decimal
-from types import SimpleNamespace
-from unittest.mock import AsyncMock, Mock
-from uuid import uuid4
 
-from sqlalchemy.dialects import postgresql
-
-from app.repositories import maintenance as repository
 from app.services.maintenance_planning import (
     calculate_maintenance_target,
     maintenance_urgency,
@@ -124,28 +118,6 @@ class MaintenancePlanningTests(unittest.TestCase):
         self.assertIsNone(maintenance_urgency(Decimal("11"), Decimal("10")))
 
 
-class MaintenancePlanPersistenceTests(unittest.IsolatedAsyncioTestCase):
-    async def test_upsert_uses_unique_conflict_key(self):
-        plan = SimpleNamespace(status="scheduled")
-        result = Mock()
-        result.scalar_one_or_none.return_value = plan
-        db = SimpleNamespace(execute=AsyncMock(return_value=result))
-
-        actual = await repository.upsert_scheduled_plan(
-            db,
-            asset_id=uuid4(),
-            interval_id=uuid4(),
-            trigger_mileage=Decimal("200000"),
-            scheduled_date=date(2026, 11, 7),
-        )
-
-        self.assertIs(actual, plan)
-        statement = db.execute.await_args.args[0]
-        self.assertIn(
-            "ON CONFLICT ON CONSTRAINT "
-            "maintenance_plan_asset_id_interval_id_trigger_mileage_key",
-            str(statement.compile(dialect=postgresql.dialect())),
-        )
 
 if __name__ == "__main__":
     unittest.main()

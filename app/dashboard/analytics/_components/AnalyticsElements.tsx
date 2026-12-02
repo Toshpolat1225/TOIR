@@ -38,23 +38,6 @@ export function ChartSkeleton({ height = 300 }: { height?: number }) {
   )
 }
 
-export function AiSectionSkeleton() {
-  return (
-    <div className="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 p-6 shadow-sm animate-pulse">
-      <div className="flex items-center gap-2 mb-4">
-        <div className="w-8 h-8 bg-gray-200 dark:bg-gray-700 rounded-lg" />
-        <div className="space-y-1">
-          <div className="h-4 w-24 bg-gray-200 dark:bg-gray-700 rounded" />
-          <div className="h-2 w-32 bg-gray-200 dark:bg-gray-700 rounded" />
-        </div>
-      </div>
-      <div className="space-y-3">
-        {[1, 2, 3].map((item) => <div key={item} className="h-16 bg-gray-200 dark:bg-gray-700 rounded-lg" />)}
-      </div>
-    </div>
-  )
-}
-
 export type Tone = "blue" | "green" | "red" | "amber" | "purple" | "indigo"
 
 const TONES: Record<Tone, { chip: string; bar: string; value: string }> = {
@@ -107,8 +90,6 @@ export function StatCard({ title, value, unit, subtitle, icon: Icon, trend, tren
     </div>
   )
 }
-
-export const KpiCard = StatCard
 
 export const CustomTooltip = ({ active, payload, label, format = fmtMoney }: {
   active?: boolean

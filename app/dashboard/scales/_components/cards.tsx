@@ -5,7 +5,7 @@ import {
   SERVICE_STATUS_LABEL, fmt, percent, sinceServiceText, tonnesCompact, type AssetIdentity, type Maintenance, type Totals,
 } from "@/lib/scales-insights"
 import { ArrowLeft } from "@/components/ui/icons"
-import { Empty, Panel, Stat } from "./viz"
+import { Panel, Stat } from "./viz"
 
 export const dt = (iso: string | null | undefined, withTime = true): string => {
   if (!iso) return "—"
@@ -128,4 +128,3 @@ export function TotalsStats({ period, allTime, days, unit = "рейсов" }: { 
   )
 }
 
-export const NoData = ({ text }: { text: string }) => <Empty text={text} />

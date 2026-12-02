@@ -1,5 +1,4 @@
 from dataclasses import dataclass
-from typing import Protocol, runtime_checkable
 
 
 @dataclass(frozen=True)
@@ -13,10 +12,3 @@ class SourceObject:
     model: str | None = None
     type: str | None = None
 
-
-@runtime_checkable
-class SourceAdapter(Protocol):
-    source: str
-    mirror_table: str
-
-    async def fetch_snapshot(self) -> list[SourceObject]: ...

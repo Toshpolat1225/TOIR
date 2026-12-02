@@ -6,7 +6,7 @@ import unittest
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 from types import SimpleNamespace
-from unittest.mock import AsyncMock, Mock, patch
+from unittest.mock import AsyncMock, patch
 from urllib.parse import parse_qs, urlparse
 
 import httpx
@@ -523,17 +523,12 @@ class WialonAssetMappingTests(unittest.IsolatedAsyncioTestCase):
                 "app.services.assets.asset_links_service.find_asset",
                 new=AsyncMock(return_value=asset),
             ) as by_id,
-            patch(
-                "app.services.assets.repository.find_assets_by_name",
-                new=AsyncMock(),
-            ) as by_name,
         ):
             result = await assets.find_wialon_asset(
                 object(), unit_id="w-123", unit_name="Different"
             )
         self.assertIs(result, asset)
         by_id.assert_awaited_once()
-        by_name.assert_not_awaited()
 
     async def test_name_and_number_never_create_an_implicit_asset_link(self):
         asset = SimpleNamespace(id="asset-id", name="ТЭМ 1234")
@@ -542,22 +537,12 @@ class WialonAssetMappingTests(unittest.IsolatedAsyncioTestCase):
                 "app.services.assets.asset_links_service.find_asset",
                 new=AsyncMock(return_value=None),
             ) as by_id,
-            patch(
-                "app.services.assets.repository.find_assets_by_name",
-                new=AsyncMock(),
-            ) as by_name,
-            patch(
-                "app.services.assets.repository.list_wialon_assets",
-                new=AsyncMock(),
-            ) as by_number,
             ):
             result = await assets.find_wialon_asset(
                 object(), unit_id=None, unit_name=asset.name
             )
         self.assertIsNone(result)
         by_id.assert_not_awaited()
-        by_name.assert_not_awaited()
-        by_number.assert_not_awaited()
 
         with patch(
             "app.services.assets.asset_links_service.find_asset",

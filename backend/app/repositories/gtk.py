@@ -467,24 +467,6 @@ async def list_open_memberships(db: AsyncSession) -> list[GtkTrainMember]:
     return list(result.scalars().all())
 
 
-async def get_locomotive_mileage_checkpoints(
-    db: AsyncSession, locomotive_ids: set[int]
-) -> dict[int, GtkLocomotiveMileageCheckpoint]:
-    if not locomotive_ids:
-        return {}
-    result = await db.execute(
-        select(GtkLocomotiveMileageCheckpoint)
-        .where(
-            GtkLocomotiveMileageCheckpoint.locomotive_gtk_id.in_(locomotive_ids)
-        )
-        .with_for_update()
-    )
-    return {
-        row.locomotive_gtk_id: row
-        for row in result.scalars().all()
-    }
-
-
 async def reset_locomotive_mileage_checkpoint(
     db: AsyncSession, locomotive_gtk_id: int
 ) -> None:

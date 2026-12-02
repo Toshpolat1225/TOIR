@@ -6,7 +6,7 @@ from uuid import uuid4
 
 import pytest
 
-from app.integrations.base import SourceAdapter, SourceObject
+from app.integrations.base import SourceObject
 from app.integrations.gtk_adapter import GtkSourceAdapter
 from app.routers import asset_links as router
 from app.services import asset_matching, gtk_matching
@@ -104,7 +104,6 @@ async def test_gtk_adapter_implements_source_protocol_and_maps_mirror_rows():
     }
     client = SimpleNamespace(fetch_snapshot=AsyncMock(return_value=snapshot))
     adapter = GtkSourceAdapter(client)
-    assert isinstance(adapter, SourceAdapter)
     assert adapter.source == "gtk"
     assert adapter.mirror_table == "gtk_locomotives,gtk_carriages"
     result = await adapter.fetch_snapshot()

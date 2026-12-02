@@ -140,7 +140,6 @@ export const DISTANCE_TONE: Record<DistanceVerdict, Tone> = {
   match: "ok", idle: "mute", minor_diff: "warn", gtk_gap: "bad", wialon_gap: "bad", no_data: "mute", not_collected: "info",
 }
 export const TONE_COLOR: Record<Tone, string> = { ok: "#16a34a", info: "#2563eb", warn: "#d97706", bad: "#dc2626", mute: "#94a3b8" }
-export const toneColor = (tone: Tone): string => TONE_COLOR[tone]
 export const positionColor = (v: PositionVerdict | string | null | undefined): string => (v && v in POSITION_TONE ? TONE_COLOR[POSITION_TONE[v as PositionVerdict]] : TONE_COLOR.mute)
 export const distanceColor = (v: DistanceVerdict | string | null | undefined): string => (v && v in DISTANCE_TONE ? TONE_COLOR[DISTANCE_TONE[v as DistanceVerdict]] : TONE_COLOR.mute)
 

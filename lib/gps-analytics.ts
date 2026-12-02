@@ -109,8 +109,6 @@ export const CONFIDENCE_TONE: Record<Confidence, Tone> = { high: "ok", medium: "
 export const CONFIDENCE_COLOR: Record<Confidence, string> = { high: TONE_COLOR.ok, medium: TONE_COLOR.info, low: TONE_COLOR.warn, none: TONE_COLOR.mute }
 export const isConfidence = (v: unknown): v is Confidence => typeof v === "string" && v in CONFIDENCE_LABEL
 export const confidenceLabel = (v: string | null | undefined): string => (v && isConfidence(v) ? CONFIDENCE_LABEL[v] : v || "—")
-export const confidenceColor = (v: string | null | undefined): string => (v && isConfidence(v) ? CONFIDENCE_COLOR[v] : TONE_COLOR.mute)
-
 export const FLAG_ORDER: WagonFlag[] = ["two_trains", "stale_membership", "loco_silent", "no_loco", "no_history"]
 export const FLAG_LABEL: Record<WagonFlag, string> = {
   two_trains: "В двух составах", stale_membership: "Состав устарел", loco_silent: "Локомотив молчит", no_loco: "Нет локомотива", no_history: "Нет истории",
@@ -126,8 +124,6 @@ export const FLAG_TONE: Record<WagonFlag, Tone> = { two_trains: "bad", stale_mem
 export const isFlag = (v: unknown): v is WagonFlag => typeof v === "string" && v in FLAG_LABEL
 export const flagLabel = (v: string): string => (isFlag(v) ? FLAG_LABEL[v] : v)
 export const flagTone = (v: string): Tone => (isFlag(v) ? FLAG_TONE[v] : "mute")
-export const flagHint = (v: string): string => (isFlag(v) ? FLAG_HINT[v] : "")
-
 export const BASIS_LABEL: Record<WagonBasis, string> = {
   fused_track: "Единый трек", track: "Трек", odometer: "Одометр", conflict: "Конфликт источников", single_source: "Один источник", held: "Не посчитано",
 }
@@ -143,8 +139,6 @@ export const BASIS_TONE: Record<WagonBasis, Tone> = { fused_track: "ok", track: 
 export const basisLabel = (v: string): string => (v in BASIS_LABEL ? BASIS_LABEL[v as WagonBasis] : v)
 export const basisTone = (v: string): Tone => (v in BASIS_TONE ? BASIS_TONE[v as WagonBasis] : "mute")
 export const isBasis = (v: unknown): v is WagonBasis => typeof v === "string" && v in BASIS_LABEL
-export const basisHint = (v: string): string => (v in BASIS_HINT ? BASIS_HINT[v as WagonBasis] : "")
-
 /** A km figure of a wagon segment (already in km, not metres): «12,4 км». */
 export function segKm(km: number | null | undefined): string {
   return km === null || km === undefined || !Number.isFinite(km) ? "—" : kmText(km * 1000)

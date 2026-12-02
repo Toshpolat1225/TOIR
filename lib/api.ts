@@ -222,17 +222,6 @@ const gtk = {
   async train(id: number): Promise<GtkTrainDetail> {
     return request({ method: "GET", path: `/gtk/trains/${id}` });
   },
-  async matchReport(kind: "locomotive" | "carriage"): Promise<GtkMatchReport> {
-    return request({ method: "GET", path: "/gtk/match-report", params: { kind } });
-  },
-  async downloadMatchReport(kind: "locomotive" | "carriage"): Promise<Blob> {
-    return request({
-      method: "GET",
-      path: "/gtk/match-report",
-      params: { kind, format: "csv" },
-      responseType: "blob",
-    });
-  },
   async link(data: GtkLinkRequest): Promise<{ updated: number }> {
     return request({ method: "POST", path: "/gtk/links", body: data });
   },
@@ -245,16 +234,6 @@ const gtk = {
       path: "/gtk/carriages/create-assets",
       body: { dry_run },
     });
-  },
-  async createCarriageAsset(gtkId: number, dry_run = true): Promise<GtkCreateAssetsResponse> {
-    return request({
-      method: "POST",
-      path: `/gtk/carriages/${gtkId}/create-asset`,
-      body: { dry_run },
-    });
-  },
-  async wagonMileage(params: { asset_id?: string; limit?: number } = {}): Promise<GtkWagonMileageList> {
-    return request({ method: "GET", path: "/gtk/wagon-mileage", params });
   },
   async fixedAssetDetail(assetId: string): Promise<GtkFixedAssetDetail> {
     return request({ method: "GET", path: `/fixed-assets/${assetId}/gtk` });
@@ -564,9 +543,6 @@ const auditLogs = {
   async filters(): Promise<AuditLogFacets> {
     return request({ method: "GET", path: "/audit-logs/filters" });
   },
-  async get(id: string): Promise<AuditLogEntry> {
-    return request({ method: "GET", path: `/audit-logs/${id}` });
-  },
   async exportCsv(params: AuditLogFilters = {}): Promise<Blob> {
     const query: Record<string, string | number | boolean> = {};
     for (const [key, value] of Object.entries(params)) {
@@ -674,28 +650,8 @@ const departments = {
     });
   },
 
-  async create(data: { name: string; color?: string }): Promise<Department> {
-    return request<Department>({
-      method: "POST",
-      path: "/departments",
-      body: data,
-    });
-  },
 
-  async update(id: string, data: { name?: string; color?: string }): Promise<Department> {
-    return request<Department>({
-      method: "PATCH",
-      path: `/departments/${id}`,
-      body: data,
-    });
-  },
 
-  async remove(id: string): Promise<void> {
-    await request<null>({
-      method: "DELETE",
-      path: `/departments/${id}`,
-    });
-  },
 };
 
 export type Employee = {
@@ -718,9 +674,6 @@ type EmployeeUpdate = Partial<EmployeeCreate>;
 const employees = {
   async list(params: EmployeeListParams = {}): Promise<Paginated<Employee>> {
     return request<Paginated<Employee>>({ method: "GET", path: "/employees", params });
-  },
-  async get(id: string): Promise<Employee> {
-    return request<Employee>({ method: "GET", path: `/employees/${id}` });
   },
   async create(data: EmployeeCreate): Promise<Employee> {
     return request<Employee>({ method: "POST", path: "/employees", body: data });
@@ -761,9 +714,6 @@ const nomenclature = {
     });
   },
 
-  async get(id: string): Promise<Nomenclature> {
-    return request<Nomenclature>({ method: "GET", path: `/nomenclature/${id}` });
-  },
 
   async create(data: {
     department_id: string;
@@ -1269,12 +1219,6 @@ const fixedAssets = {
   async stats(params: Omit<FixedAssetListParams, "limit" | "offset" | "sort_by" | "sort_order"> = {}): Promise<FixedAssetStats> {
     return request<FixedAssetStats>({ method: "GET", path: "/fixed-assets/stats", params });
   },
-  async passportReport(): Promise<FixedAssetPassportReport> {
-    return request<FixedAssetPassportReport>({
-      method: "GET",
-      path: "/fixed-assets/passport-report",
-    });
-  },
   async mileageHistory(id: string, params: { days?: number; limit?: number } = {}): Promise<{
     items: MileageHistory[];
     total: number;
@@ -1667,9 +1611,6 @@ const workOrders = {
       params,
     });
   },
-  async get(id: string): Promise<WorkOrder> {
-    return request<WorkOrder>({ method: "GET", path: `/work-orders/${id}` });
-  },
   async create(data: WorkOrderCreatePayload): Promise<WorkOrder> {
     return request<WorkOrder>({
       method: "POST",
@@ -1684,8 +1625,15 @@ const workOrders = {
       body: data,
     });
   },
-  async remove(id: string): Promise<void> {
-    await request<null>({ method: "DELETE", path: `/work-orders/${id}` });
+  async templateItems(params: {
+    work_type_id: string;
+    department_id: string;
+  }): Promise<WorkOrderTemplateItem[]> {
+    return request<WorkOrderTemplateItem[]>({
+      method: "GET",
+      path: "/work-orders/template-items",
+      params,
+    });
   },
   async normCheck(data: {
     department_id: string;
@@ -1695,16 +1643,6 @@ const workOrders = {
       method: "POST",
       path: "/work-orders/norm-check",
       body: data,
-    });
-  },
-  async templateItems(params: {
-    work_type_id: string;
-    department_id: string;
-  }): Promise<WorkOrderTemplateItem[]> {
-    return request<WorkOrderTemplateItem[]>({
-      method: "GET",
-      path: "/work-orders/template-items",
-      params,
     });
   },
 };
@@ -2141,14 +2079,6 @@ const maintenanceLive = {
   async closeDisruption(id: string): Promise<MaintenanceDisruption> {
     return request<MaintenanceDisruption>({ method: "POST", path: `/maintenance-disruptions/${id}/close` });
   },
-  async baselines(assetId: string): Promise<MaintenanceBaseline[]> {
-    return request<MaintenanceBaseline[]>({
-      method: "GET",
-      path: "/maintenance-baselines",
-      params: { asset_id: assetId },
-      suppressNetworkLog: true,
-    });
-  },
   async saveBaseline(data: MaintenanceBaselineUpsert): Promise<MaintenanceBaseline> {
     return request<MaintenanceBaseline>({ method: "PUT", path: "/maintenance-baselines", body: data });
   },
@@ -2159,13 +2089,6 @@ const maintenanceSettings = {
     return request<MaintenanceSettings>({
       method: "GET",
       path: "/maintenance-settings",
-    });
-  },
-  async update(data: { daily_average_km: number }): Promise<MaintenanceSettings> {
-    return request<MaintenanceSettings>({
-      method: "PATCH",
-      path: "/maintenance-settings",
-      body: data,
     });
   },
 };
@@ -2211,25 +2134,9 @@ const nomenclatureNorms = {
     return request<Paginated<NomenclatureNorm>>({ method: "GET", path: "/nomenclature-norms", params });
   },
 
-  async get(id: string): Promise<NomenclatureNorm> {
-    return request<NomenclatureNorm>({ method: "GET", path: `/nomenclature-norms/${id}` });
-  },
 
-  async create(data: NomenclatureNormCreate): Promise<NomenclatureNorm> {
-    return request<NomenclatureNorm>({ method: "POST", path: "/nomenclature-norms", body: data });
-  },
 
-  async update(id: string, data: NomenclatureNormUpdate): Promise<NomenclatureNorm> {
-    return request<NomenclatureNorm>({
-      method: "PATCH",
-      path: `/nomenclature-norms/${id}`,
-      body: data,
-    });
-  },
 
-  async remove(id: string): Promise<void> {
-    await request<null>({ method: "DELETE", path: `/nomenclature-norms/${id}` });
-  },
 };
 
 // --- Work Type Templates Module ---
@@ -2307,9 +2214,6 @@ const workTypes = {
   async list(params: WorkTypeListParams = {}): Promise<Paginated<WorkType>> {
     return request<Paginated<WorkType>>({ method: "GET", path: "/work-types", params });
   },
-  async get(id: string): Promise<WorkType> {
-    return request<WorkType>({ method: "GET", path: `/work-types/${id}` });
-  },
   async create(data: WorkTypeCreate): Promise<WorkType> {
     return request<WorkType>({ method: "POST", path: "/work-types", body: data });
   },
@@ -2375,9 +2279,6 @@ const maintenanceIntervals = {
       path: "/maintenance-intervals",
       params,
     });
-  },
-  async get(id: string): Promise<MaintenanceInterval> {
-    return request<MaintenanceInterval>({ method: "GET", path: `/maintenance-intervals/${id}` });
   },
   async create(data: MaintenanceIntervalCreate): Promise<MaintenanceInterval> {
     return request<MaintenanceInterval>({ method: "POST", path: "/maintenance-intervals", body: data });
@@ -2580,12 +2481,6 @@ const analytics = {
   async stockRisk(params: StockRiskParams = {}): Promise<StockRisk> {
     return request({ method: "GET", path: "/analytics/stock-risk", params, suppress404Log: true });
   },
-  async supplierTerms(params: { nomenclature_id?: string } = {}): Promise<Paginated<SupplierTerm>> {
-    return request({ method: "GET", path: "/supplier-terms", params, suppress404Log: true });
-  },
-  async purchaseOrders(params: { nomenclature_id?: string; status?: string; open_only?: boolean; sort_by?: string; sort_dir?: "asc" | "desc"; limit?: number; offset?: number } = {}): Promise<Paginated<PurchaseOrder>> {
-    return request({ method: "GET", path: "/purchase-orders", params, suppress404Log: true });
-  },
   async list(
     block: AnalyticsBlock,
     params: ListParams & { section_id?: string } = {}
@@ -2757,19 +2652,19 @@ const assistant = {
     if (language) formData.append("language", language);
     return request<import("./assistant").AssistantTranscribeOut>({ method: "POST", path: "/assistant/transcribe", formData, signal, suppressNetworkLog: true });
   },
-  async status(signal?: AbortSignal): Promise<import("./assistant").AssistantStatusOut> {
-    return request<import("./assistant").AssistantStatusOut>({ method: "GET", path: "/assistant/status", signal, suppressNetworkLog: true });
-  },
   async history(signal?: AbortSignal): Promise<import("./assistant").AssistantHistoryItem[]> {
     return request<import("./assistant").AssistantHistoryItem[]>({ method: "GET", path: "/assistant/history", signal, suppressNetworkLog: true });
-  },
-  async help(signal?: AbortSignal): Promise<import("./assistant").AssistantHelpOut> {
-    return request<import("./assistant").AssistantHelpOut>({ method: "GET", path: "/assistant/help", signal, suppressNetworkLog: true });
   },
   /** Phrases the assistant did not understand (admin only), most frequent first. */
   async unmatched(params: { limit?: number; offset?: number } = {}, signal?: AbortSignal): Promise<import("./assistant").AssistantUnmatchedPage> {
     const clean = Object.fromEntries(Object.entries(params).filter(([, value]) => value !== undefined)) as Record<string, number>;
     return request<import("./assistant").AssistantUnmatchedPage>({ method: "GET", path: "/assistant/unmatched", params: clean, signal, suppressNetworkLog: true });
+  },
+  async status(signal?: AbortSignal): Promise<import("./assistant").AssistantStatusOut> {
+    return request<import("./assistant").AssistantStatusOut>({ method: "GET", path: "/assistant/status", signal, suppressNetworkLog: true });
+  },
+  async help(signal?: AbortSignal): Promise<import("./assistant").AssistantHelpOut> {
+    return request<import("./assistant").AssistantHelpOut>({ method: "GET", path: "/assistant/help", signal, suppressNetworkLog: true });
   },
 };
 

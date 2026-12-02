@@ -402,29 +402,6 @@ async def list_mileage_history(
     return list(result.scalars().all()), total
 
 
-async def find_assets_by_name(db: AsyncSession, name: str) -> list[FixedAsset]:
-    result = await db.execute(
-        select(FixedAsset)
-        .where(
-            func.lower(fixed_asset_name_expression()) == name.strip().lower(),
-            FixedAsset.asset_type.in_(("locomotive", "diesel")),
-        )
-        .order_by(FixedAsset.id.asc())
-    )
-    assets = list(result.scalars().all())
-    await enrich_asset_display_data(db, assets)
-    return assets
-
-
-async def list_wialon_assets(db: AsyncSession) -> list[FixedAsset]:
-    result = await db.execute(
-        select(FixedAsset)
-        .where(FixedAsset.asset_type.in_(("locomotive", "diesel")))
-        .order_by(FixedAsset.id.asc())
-    )
-    return list(result.scalars().all())
-
-
 async def count_asset_references(
     db: AsyncSession, asset_id: UUID
 ) -> int:

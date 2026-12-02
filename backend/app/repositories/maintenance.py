@@ -185,24 +185,6 @@ async def get_plan_for_trigger(
     return (await db.execute(statement.with_for_update())).scalar_one_or_none()
 
 
-async def upsert_scheduled_plan(
-    db: AsyncSession,
-    *,
-    asset_id: UUID,
-    interval_id: UUID,
-    trigger_mileage: Decimal | None,
-    scheduled_date: date,
-) -> MaintenancePlan:
-    plan, _ = await upsert_scheduled_plan_with_created(
-        db,
-        asset_id=asset_id,
-        interval_id=interval_id,
-        trigger_mileage=trigger_mileage,
-        scheduled_date=scheduled_date,
-    )
-    return plan
-
-
 async def upsert_scheduled_plan_with_created(
     db: AsyncSession,
     *,

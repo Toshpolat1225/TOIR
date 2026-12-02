@@ -704,3 +704,9 @@ Rassvet (qum+terrakota) va Sakura (atirgul+siren): CSS tokenlar + hover/active/k
 - Проверено: backend pytest 969 passed (PostgreSQL 16, чистая миграция до 0046); tsc, eslint, test:unit, next build. Браузер — нет. Тест GTK-контракта: текст «Инвентарный номер уже занят» возвращён.
 - Весы: wagonTitle() endi asset_name (ОС Наименование) ni ishlatadi; oldin GTK nomi qolgan edi (tuzatildi). tsc, eslint, test, build — proverka qilindi.
 ## 2026-12-02 — Темы оформления: оставлены Полночь, Аметист, Графит, Рассвет, Сакура; убраны Арктика, Океан, Изумруд (components/theme-switcher.tsx, lib/providers.tsx). CSS убранных тем в globals.css не трогали. tsc, eslint, test:unit, build — проверено.
+## 2026-12-02 — Tozalash (tasdiqlangan)
+- O'chirildi: _QUARANTINE_olik_fayllar, reports/, Caddyfile.backup. p03 dump (karantin ichida, git'da yo'q) backups/manual/ ga saqlandi. backups/: auto-dumplar 30 dan 10 tagacha qisqartirildi.
+- CSS: ocean va emerald mavzu bloklari olib tashlandi (light saqlandi, standart).
+- Frontend: ishlatilmagan eksportlar (AiSectionSkeleton, KpiCard, AssetTypeChip, NoData, WorkOrderListFilters, LOW_CONFIDENCE, confidenceColor, flagHint, basisHint, toneColor) olib tashlandi. lib/api.ts: 23 ta ishlatilmagan metod olib tashlandi; 5 tasi (reports.list, reports.downloadCsv, workOrders.normCheck, assistant.status, assistant.help) ishlatilayotgani aniqlanib HEAD dan tiklandi.
+- Backend: ishlatilmagan funksiyalar olib tashlandi (list_changes, stored_day_distances, gtk_days, get_locomotive_mileage_checkpoints, find_assets_by_name, list_wialon_assets, upsert_scheduled_plan, parse_locale, SourceAdapter); ularga tegishli 2 ta test va mock patchlar tozalandi. mileage_attribution.py qoldirildi (cutover uchun).
+- Tekshirildi: backend pytest 967 passed (PostgreSQL, toza migratsiya); pyflakes toza; tsc, eslint, test:unit 191, next build — OK. Brauzer: yo'q.

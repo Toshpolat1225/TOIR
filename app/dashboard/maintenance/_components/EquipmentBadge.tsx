@@ -69,16 +69,6 @@ export function EquipmentAvatar({ item, size = "md" }: { item: ScheduleItem; siz
 
 /* ── Chips ──────────────────────────────────────────────────────────────────── */
 
-export function AssetTypeChip({ item }: { item: ScheduleItem }) {
-  const style = assetStyle(item.asset_type)
-  return (
-    <span className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[11px] font-semibold ${style.soft} ${style.text} ${style.ring}`}>
-      <AssetTypeIcon type={item.asset_type} className="h-3 w-3" />
-      {item.asset_type_name ?? style.label}
-    </span>
-  )
-}
-
 export function SectionChip({ name, onClick }: { name: string; onClick?: () => void }) {
   const cls = "inline-flex items-center gap-1 rounded-md border border-indigo-200 bg-indigo-50 px-2 py-0.5 text-[11px] font-semibold text-indigo-700 dark:border-indigo-900 dark:bg-indigo-950/40 dark:text-indigo-300"
   return onClick ? (

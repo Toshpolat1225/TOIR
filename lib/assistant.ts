@@ -67,7 +67,6 @@ export type AssistantUnmatchedPage = { items: AssistantUnmatchedItem[]; total: n
 // ---- constants ---------------------------------------------------------------------------------------------
 export const MAX_AUDIO_SECONDS = 30
 export const MAX_AUDIO_BYTES = 2 * 1024 * 1024
-export const LOW_CONFIDENCE = 0.6
 export const HISTORY_KEY = "toir.assistant.history.v1"
 export const LANG_KEY = "toir.assistant.lang.v1"
 export const TTS_KEY = "toir.assistant.tts.v1"
