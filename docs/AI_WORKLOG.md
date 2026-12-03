@@ -710,3 +710,24 @@ Rassvet (qum+terrakota) va Sakura (atirgul+siren): CSS tokenlar + hover/active/k
 - Frontend: ishlatilmagan eksportlar (AiSectionSkeleton, KpiCard, AssetTypeChip, NoData, WorkOrderListFilters, LOW_CONFIDENCE, confidenceColor, flagHint, basisHint, toneColor) olib tashlandi. lib/api.ts: 23 ta ishlatilmagan metod olib tashlandi; 5 tasi (reports.list, reports.downloadCsv, workOrders.normCheck, assistant.status, assistant.help) ishlatilayotgani aniqlanib HEAD dan tiklandi.
 - Backend: ishlatilmagan funksiyalar olib tashlandi (list_changes, stored_day_distances, gtk_days, get_locomotive_mileage_checkpoints, find_assets_by_name, list_wialon_assets, upsert_scheduled_plan, parse_locale, SourceAdapter); ularga tegishli 2 ta test va mock patchlar tozalandi. mileage_attribution.py qoldirildi (cutover uchun).
 - Tekshirildi: backend pytest 967 passed (PostgreSQL, toza migratsiya); pyflakes toza; tsc, eslint, test:unit 191, next build — OK. Brauzer: yo'q.
+
+## 2026-12-03 — Vesy: serverdan o'qish (scales-reader), Windows kollektorsiz
+- Yangi: `scripts/scales_reader/` (reader.py, Dockerfile, tests/, README.md), compose servisi `scales-reader` (profile `scales-reader`, standart o'chiq), volume'lar `scales93/97` (SMB1, dockerd mount), `.env.example` ga `SCALES_SMB_USER/PASS`.
+- Tekshirildi: unit testlar 16 OK; haqiqiy .mdb (93: 285 MB, 97: 420 MB) mdbtools bilan o'qildi; DB bilan maydon-ma'noda solishtirildi (sostavlar 0 farq, vagonlarda faqat 6 ta haqiqiy tuzatish); servis ishga tushirildi, 2-o'tishda `changed 0/0`.
+- Ma'lum: birinchi yuborishda backend xeshi yaxlitlanmagan float'dan hisoblagani uchun ~4400 sostav "changed" bo'ldi (ma'lumot bir xil, qayta moslashtirish bo'ldi). Windows kollektori bilan bir vaqtda ishlatma (xesh farqi tufayli qayta-qayta yangilanadi).
+- Tekshirilmadi: tarozi faol yozayotgan paytda uzoq muddatli barqarorlik; PC o'chganda avtomatik tiklanish; konteyner qayta ishga tushganda CIFS qayta ulanishi.
+- Tuzatish (shu kuni): backend sostavi noma'lum vagonni SAQLAMAYDI (orphan). Reader endi vagonni faqat o'z sostavi qabul qilingandan keyin 'yuborildi' deb eslaydi (held back), backend orphan desa ham eslamaydi. Testlar 18 OK; holat tozalandi, qayta yuborishda changed 0/0, 97 da 14 vagon keyin qabul qilindi.
+- Ma'lum: tarozida o'chirilgan sostavlarning vagonlari (93: 285, 97: 241) doimiy 'held back', yo'qotish emas (backend ularni avval ham saqlamagan).
+
+## 2026-12-03 — Zaxira: saqlash 6 kun, dump hajmi tahlili
+- O'zgardi: `docker-compose.yml` da `BACKUP_RETENTION_DAYS` standarti 14 -> 6 (`.env` da kalit yo'q); faqat `backup` konteyneri qayta yaratildi.
+- O'lchandi (gzip, jadval bo'yicha dump): `mileage_calculation_runs` 1,69 GB (dump'ning ~66%, 8 daqiqa), qolgan hamma jadval birga ~1,0 GB. Sabab: `input_watermark.reading_ids` (447 320 UUID, har run ~1,2 MB, kuniga 100-250 run); kodda faqat yoziladi (`wagon_mileage_run.py:571`), hech qayerda o'qilmaydi; foydalanilgan o'qishlar `mileage_calculation_inputs` da alohida bor.
+- Taklif (tasdiq kutilmoqda, hech narsa o'zgartirilmagan): `reading_ids` o'rniga `reading_count` + sha256; eski runlardan `reading_ids` ni olib tashlash; VACUUM FULL ixtiyoriy. Kutilgan dump ~0,9 GB.
+
+## 2026-12-03 — dump hajmini qisqartirish (1–4 qadam bajarildi)
+- Sabab: `mileage_calculation_runs.input_watermark.reading_ids` (~1,2 MB/run, run har 6–10 min) → jadval 2,6 GB, dump 2,67 GB.
+- Kod: `backend/app/services/wagon_mileage_run.py` — `_reading_ids_fingerprint()` (reading_count, sha256, min/max) `reading_ids` o'rniga; test `tests/test_wagon_mileage_orchestration.py` (pytest konteynerda yo'q: funksiya imij ichida qo'lda tekshirildi, OK).
+- Joylash: backend qayta qurildi (healthy); yangi run `completed`, watermark 349 bayt.
+- Ma'lumot: 2218 eski run 100 tadan bo'lib tozalandi (`reading_ids` o'chirildi, `reading_count/min/max` + `reading_ids_pruned=true` qo'yildi); 7 ta qotib qolgan `running` run tegilmadi. Qaytarib bo'lmaydi — rollback: `backups/manual-before-reduce-20261203.dump` (2,67 GB, qo'lda, avtomatik o'chirilmaydi).
+- `VACUUM FULL mileage_calculation_runs`: 2628 MB → 9,8 MB; baza 9,1 → 6,5 GB; yangi dump (o'lchandi) ≈ 1,01 GB.
+- Qoldi: katta jadvallar audit_logs 1,5 GB, mileage_calculation_inputs 1,4 GB, wagon_mileage_ledger 1,1 GB, wialon_odometer_readings 0,8 GB. Tungi dump (21:00 UTC) hajmi NOT TESTED. Rollback nusxa kerak bo'lmasa qo'lda o'chirish mumkin.

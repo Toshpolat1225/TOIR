@@ -147,7 +147,7 @@ services:
       PGUSER: ${POSTGRES_USER:?Set POSTGRES_USER in .env}
       PGPASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
       PGDATABASE: ${POSTGRES_DB:?Set POSTGRES_DB in .env}
-      BACKUP_RETENTION_DAYS: ${BACKUP_RETENTION_DAYS:-14}
+      BACKUP_RETENTION_DAYS: ${BACKUP_RETENTION_DAYS:-6}
       BACKUP_HOUR_UTC: ${BACKUP_HOUR_UTC:-21}
     entrypoint: ["sh", "/usr/local/bin/backup_loop.sh"]
     volumes:
@@ -159,6 +159,37 @@ services:
         condition: service_healthy
     restart: unless-stopped
 
+  # Server-side scales reader (replaces the Windows collector). OFF by default: start it with
+  #   docker compose -f docker-compose.yml -f docker-compose.lan.yml --profile scales-reader up -d --build scales-reader
+  # Needs SCALES_SMB_USER / SCALES_SMB_PASS in .env (read-only use of the scale PCs' SMB1 shares). See scripts/scales_reader/README.md.
+  scales-reader:
+    profiles: ["scales-reader"]
+    build:
+      context: ./scripts/scales_reader
+    mem_limit: 512m
+    environment:
+      SCALES_INGEST_TOKEN: ${SCALES_INGEST_TOKEN:-}
+      SCALES_INGEST_URL: http://backend:8000
+      SCALES_POSTS: ${SCALES_READER_POSTS:-93,97}
+      SCALES_READ_INTERVAL: ${SCALES_READ_INTERVAL:-60}
+    volumes:
+      - scales93:/scales/93:ro   # :ro inside the container: the reader can never write to a scale PC
+      - scales97:/scales/97:ro
+      - scales_state:/state
+    read_only: true
+    tmpfs: [/tmp]
+    networks: [internal]
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python3", "/app/reader.py", "--healthcheck"]
+      interval: 60s
+      timeout: 10s
+      retries: 3
+      start_period: 180s
+
 networks:
   internal:
 
@@ -166,3 +197,17 @@ volumes:
   pgdata:
   caddy_data:
   caddy_config:
+  # SMB1 shares of the two scale PCs, mounted by dockerd (no host mount, no sudo). Created only when scales-reader is started.
+  scales93:
+    driver: local
+    driver_opts:
+      type: cifs
+      device: "//${SCALES_93_HOST:-192.168.19.93}/Scales$$"
+      o: "addr=${SCALES_93_HOST:-192.168.19.93},vers=1.0,${SCALES_SMB_MODE:-rw},file_mode=0666,dir_mode=0777,username=${SCALES_SMB_USER:-},password=${SCALES_SMB_PASS:-}"
+  scales97:
+    driver: local
+    driver_opts:
+      type: cifs
+      device: "//${SCALES_97_HOST:-192.168.19.97}/Scales$$"
+      o: "addr=${SCALES_97_HOST:-192.168.19.97},vers=1.0,${SCALES_SMB_MODE:-rw},file_mode=0666,dir_mode=0777,username=${SCALES_SMB_USER:-},password=${SCALES_SMB_PASS:-}"
+  scales_state:

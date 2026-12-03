@@ -489,6 +489,22 @@ async def _input_watermark(db: AsyncSession) -> dict[str, Any]:
     }
 
 
+def _reading_ids_fingerprint(reading_rows: dict[int, Any]) -> dict[str, Any]:
+    """Compact stand-in for the full list of considered Wialon reading ids.
+
+    The full list was ~1.2 MB per run (a run every 6-10 min) and made DB dumps huge.
+    Readings that were actually used stay in mileage_calculation_inputs.
+    """
+    ids = sorted(reading_rows)
+    digest = hashlib.sha256(",".join(map(str, ids)).encode("ascii")).hexdigest()
+    return {
+        "reading_count": len(ids),
+        "reading_ids_sha256": digest,
+        "reading_id_min": ids[0] if ids else None,
+        "reading_id_max": ids[-1] if ids else None,
+    }
+
+
 async def _locomotive_checksum(db: AsyncSession) -> str:
     total = await db.scalar(
         select(func.coalesce(func.sum(FixedAsset.mileage), 0)).where(
@@ -568,7 +584,7 @@ async def _execute_run(db: AsyncSession) -> dict[str, Any]:
         status="running",
         input_watermark={
             "proposal_count": len(proposals),
-            "reading_ids": sorted(reading_rows),
+            **_reading_ids_fingerprint(reading_rows),
             **watermark,
         },
     )

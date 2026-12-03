@@ -1,0 +1,6 @@
+services:
+  postgres:
+    ports: !override []
+  proxy:
+    ports: !override
+      - "8080:443"

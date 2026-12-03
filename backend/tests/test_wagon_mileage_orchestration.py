@@ -376,3 +376,26 @@ def test_idle_requires_the_approved_minimum_and_matching_duration():
 
     assert status == "HELD"
     assert reason == "idle_duration_below_pending_threshold"
+
+
+def test_run_watermark_keeps_a_compact_fingerprint_not_the_full_reading_list():
+    import hashlib
+
+    from app.services.wagon_mileage_run import _reading_ids_fingerprint
+
+    rows = {30: object(), 10: object(), 20: object()}
+    fp = _reading_ids_fingerprint(rows)
+
+    assert fp == {
+        "reading_count": 3,
+        "reading_ids_sha256": hashlib.sha256(b"10,20,30").hexdigest(),
+        "reading_id_min": 10,
+        "reading_id_max": 30,
+    }
+    assert "reading_ids" not in fp
+    assert _reading_ids_fingerprint({}) == {
+        "reading_count": 0,
+        "reading_ids_sha256": hashlib.sha256(b"").hexdigest(),
+        "reading_id_min": None,
+        "reading_id_max": None,
+    }

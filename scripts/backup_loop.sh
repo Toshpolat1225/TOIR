@@ -15,7 +15,8 @@ backup_once() {
   stamp="$(date -u +%Y%m%dT%H%M%SZ)"
   tmp="$DIR/.auto-$stamp.tmp"
   final="$DIR/auto-$stamp.dump"
-  free_kb="$(df -k "$DIR" | awk 'NR==2 {print $4}')"
+  # -P keeps one line per filesystem: a long device name must not push the numbers onto the next line
+  free_kb="$(df -kP "$DIR" | awk 'END {print $4}')"
   if [ "${free_kb:-0}" -lt "$MIN_FREE_KB" ]; then
     echo "backup: SKIPPED, less than 1 GB free in $DIR" >&2
     return 1
