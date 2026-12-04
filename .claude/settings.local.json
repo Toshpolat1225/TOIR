@@ -1,0 +1,29 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(.venv/Scripts/python.exe -)",
+      "Bash(.venv/Scripts/python.exe \"C:/Users/okmkh/AppData/Local/Temp/claude/2aa746e9242978ee/ad828521-7e36-4458-a5d2-d41bd40096be/scratchpad/patch_ad_tests.py\")",
+      "Read(//c/Users/okmkh/AppData/Local/Temp/**)",
+      "Bash(bash \"C:/Users/okmkh/AppData/Local/Temp/claude/2aa746e9242978ee/ad828521-7e36-4458-a5d2-d41bd40096be/scratchpad/parity.sh\")",
+      "Bash(backend/.venv/Scripts/python.exe \"C:/Users/okmkh/AppData/Local/Temp/claude/2aa746e9242978ee/ad828521-7e36-4458-a5d2-d41bd40096be/scratchpad/patch_users_page.py\")",
+      "Bash(npx tsc *)",
+      "Bash(echo \"tsc exit: $?\")",
+      "Bash(docker compose *)",
+      "Bash(echo \"tsc: $?\")",
+      "Bash(npx eslint *)",
+      "Bash(echo \"eslint: $?\")",
+      "Bash(backend/.venv/Scripts/python.exe \"C:/Users/okmkh/AppData/Local/Temp/claude/2aa746e9242978ee/ad828521-7e36-4458-a5d2-d41bd40096be/scratchpad/patch_assets_page.py\")",
+      "Bash(grep -n \"Field\\(\\\\.\\\\.\\\\.\\\\|: str$\\\\|: str = Field\\(\\\\.\\\\.\\\\.\\\\|SecretStr$\\\\|: list\\\\[str\\\\]$\\\\|: int$\" app/core/config.py)",
+      "Bash(.venv/Scripts/python.exe -m pytest tests -q -m \"not pg\")",
+      "Bash(.venv/Scripts/python.exe -m pip list)",
+      "Bash(grep -i -E \"\\\\.dump$|\\\\.env\\($|\\\\.\\)|\\\\.pem$|\\\\.key$|\\\\.crt$|\\\\.cer$\")",
+      "Bash(xargs -0 du -k)",
+      "Bash(git checkout *)",
+      "Bash(git fetch *)",
+      "Bash(git merge *)",
+      "Bash(docker stop *)",
+      "Bash(env)",
+      "Bash(curl -s -o /dev/null -w \"api health: %{http_code}\\\\n\" http://localhost/api/v1/health)"
+    ]
+  }
+}
