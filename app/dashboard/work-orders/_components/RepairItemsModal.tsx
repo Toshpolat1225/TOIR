@@ -13,6 +13,8 @@ type Props = {
   departmentId: string | null;
   repairs: RepairDraft[];
   workTypes: WorkType[];
+  /** types offered in the picker (defaults to all): only those that fit the asset */
+  pickableWorkTypes?: WorkType[];
   nomenclature: Nomenclature[];
   norms: NomenclatureNorm[];
   /** the types are chosen elsewhere (the form): hide the picker and the remove button */
@@ -25,6 +27,7 @@ export function RepairItemsModal({
   departmentId,
   repairs,
   workTypes,
+  pickableWorkTypes,
   nomenclature,
   norms,
   lockTypes = false,
@@ -86,7 +89,7 @@ export function RepairItemsModal({
                 clearable={false}
                 disabled={loadingWorkTypeId !== null}
                 placeholder="Введите код или название: ТО-2, ТР-1..."
-                options={workTypes
+                options={(pickableWorkTypes ?? workTypes)
                   .filter((item) => !localRepairs.some((repair) => repair.workTypeId === item.id))
                   .map((item) => ({
                     value: item.id,

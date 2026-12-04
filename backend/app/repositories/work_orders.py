@@ -338,21 +338,24 @@ async def find_norms(
 
 
 async def list_template_items(
-    db: AsyncSession, work_type_id: UUID, department_id: UUID
+    db: AsyncSession, work_type_id: UUID, department_id: UUID | None
 ) -> list[dict[str, Any]]:
+    # department-less templates are shared by every department; a department adds its own on top
+    department_filter = (
+        or_(
+            WorkTypeTemplate.department_id == department_id,
+            WorkTypeTemplate.department_id.is_(None),
+        )
+        if department_id is not None
+        else WorkTypeTemplate.department_id.is_(None)
+    )
     rows = (
         await db.execute(
             select(WorkTypeTemplate, WorkType.code, Nomenclature.name)
             .join(WorkType, WorkType.id == WorkTypeTemplate.work_type_id)
             .outerjoin(Nomenclature, Nomenclature.id == WorkTypeTemplate.nomenclature_id)
-            .where(
-                WorkTypeTemplate.work_type_id == work_type_id,
-                or_(
-                    WorkTypeTemplate.department_id == department_id,
-                    WorkTypeTemplate.department_id.is_(None),
-                ),
-            )
-            .order_by(WorkTypeTemplate.id)
+            .where(WorkTypeTemplate.work_type_id == work_type_id, department_filter)
+            .order_by(func.coalesce(WorkTypeTemplate.name, Nomenclature.name), WorkTypeTemplate.id)
         )
     ).all()
     return [

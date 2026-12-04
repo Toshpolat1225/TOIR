@@ -583,6 +583,28 @@ export type Paginated<T> = {
   offset: number;
 };
 
+/** The API caps one page at 1000 rows: read every page (a long list must not silently lose its tail). */
+export async function listAll<T extends { id: string }>(
+  page: (limit: number, offset: number) => Promise<Paginated<T>>,
+  pageSize = 1000
+): Promise<Paginated<T>> {
+  const seen = new Set<string>();
+  const items: T[] = [];
+  let total = 0;
+  for (let offset = 0; ; offset += pageSize) {
+    const result = await page(pageSize, offset);
+    total = result.total;
+    for (const item of result.items) {
+      if (!seen.has(item.id)) {
+        seen.add(item.id);
+        items.push(item);
+      }
+    }
+    if (result.items.length < pageSize || offset + pageSize >= total) break;
+  }
+  return { items, total: items.length, limit: items.length, offset: 0 };
+}
+
 type ListParams = {
   limit?: number;
   offset?: number;
@@ -1627,12 +1649,14 @@ const workOrders = {
   },
   async templateItems(params: {
     work_type_id: string;
-    department_id: string;
+    department_id?: string | null;
   }): Promise<WorkOrderTemplateItem[]> {
     return request<WorkOrderTemplateItem[]>({
       method: "GET",
       path: "/work-orders/template-items",
-      params,
+      params: params.department_id
+        ? { work_type_id: params.work_type_id, department_id: params.department_id }
+        : { work_type_id: params.work_type_id },
     });
   },
   async normCheck(data: {

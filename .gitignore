@@ -73,3 +73,5 @@ backups/
 local-backups/
 *.env.local
 server-copy*
+
+import_docs/

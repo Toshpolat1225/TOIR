@@ -18,7 +18,7 @@ import {
 import type { RepairDraft, TmcDraft } from "./types";
 import { RepairItemsModal } from "./RepairItemsModal";
 import { SearchSelect } from "@/components/ui/search-select";
-import { formatHours, lateHours } from "@/lib/work-order-defaults";
+import { formatHours, lateHours, workTypesForAsset } from "@/lib/work-order-defaults";
 
 type Props = {
   order: WorkOrder;
@@ -409,7 +409,8 @@ export function ViewEditOrderModal({
           departmentId={departmentId}
           repairs={repairs}
           workTypes={workTypes}
-          nomenclature={nomenclature.filter((item) => !departmentId || item.department_id === departmentId)}
+          pickableWorkTypes={workTypesForAsset(workTypes, currentAsset?.asset_type, currentAsset?.series)}
+          nomenclature={nomenclature}
           norms={norms}
           onSave={(value) => { setRepairs(value); setRepairsOpen(false); }}
           onClose={() => setRepairsOpen(false)}

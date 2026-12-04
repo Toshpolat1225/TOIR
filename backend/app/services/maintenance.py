@@ -14,7 +14,7 @@ from app.core.timeutil import today_local
 from app.core.config import settings
 from app.models.assets import FixedAsset
 from app.models.identity import User
-from app.models.maintenance import MaintenanceInterval, MaintenancePlan
+from app.models.maintenance import MaintenanceInterval, MaintenancePlan, interval_applies
 from app.repositories import maintenance as repository
 from app.schemas.maintenance import (
     MaintenanceDecisionRead,
@@ -423,7 +423,7 @@ async def create_plan_from_forecast(
     if (
         interval is None
         or not interval.is_active
-        or asset.asset_type not in interval.asset_types
+        or not interval_applies(interval, asset)
     ):
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
@@ -641,7 +641,7 @@ def _unforecasted_units(
         applicable = [
             interval
             for interval in intervals_by_type.get(asset.asset_type, [])
-            if interval.is_active and asset.asset_type in interval.asset_types
+            if interval.is_active and interval_applies(interval, asset)
         ]
         if not applicable:
             continue

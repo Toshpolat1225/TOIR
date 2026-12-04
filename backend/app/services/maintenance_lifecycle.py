@@ -32,6 +32,7 @@ from app.models.maintenance import (
     MaintenanceDisruption,
     MaintenanceInterval,
     MaintenancePlan,
+    interval_applies,
 )
 from app.models.wialon_units import WialonUnitRecord
 from app.models.work_orders import WorkOrder
@@ -422,7 +423,7 @@ async def set_baseline(
     if asset is None or (master_section_id is not None and asset.section_id != master_section_id):
         raise HTTPException(404, "Asset not found")
     interval = await db.get(MaintenanceInterval, payload.interval_id)
-    if interval is None or not interval.is_active or asset.asset_type not in interval.asset_types:
+    if interval is None or not interval.is_active or not interval_applies(interval, asset):
         raise HTTPException(422, "This maintenance interval does not apply to the asset")
     if payload.done_at > today_local():
         raise HTTPException(422, "done_at cannot be in the future")
@@ -720,7 +721,9 @@ async def import_baselines(db: AsyncSession, rows: list[dict[str, str]], *, appl
             fail("inventar raqam topilmadi" if not assets else "inventar raqam bir necha texnikaga mos")
             continue
         asset = assets[0]
-        interval = next((i for i in await repository.list_active_intervals(db, asset.asset_type) if i.code == code), None)
+        interval = next(
+            (i for i in await repository.list_active_intervals(db, asset.asset_type) if i.code == code and interval_applies(i, asset)), None
+        )
         if interval is None:
             fail(f"'{code}' intervali bu texnika turiga mos emas")
             continue

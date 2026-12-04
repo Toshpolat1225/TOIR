@@ -83,7 +83,7 @@ async def get_template_items(
     current_user: AuthenticatedUser,
     db: DatabaseSession,
     work_type_id: UUID,
-    department_id: UUID,
+    department_id: UUID | None = None,
 ) -> list[TemplateItemRead]:
     return [
         TemplateItemRead(**item)

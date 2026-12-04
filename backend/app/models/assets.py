@@ -234,6 +234,27 @@ class WialonSettings(Base):
     )
 
 
+class AssetServiceLife(Base):
+    """Standard service life of an asset and the extension decision that allows it to run longer (card index)."""
+
+    __tablename__ = "asset_service_life"
+
+    asset_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("fixed_assets.id", ondelete="CASCADE"), primary_key=True
+    )
+    # Calendar year when the standard service life ends (NULL = not stated).
+    service_life_end_year: Mapped[int | None] = mapped_column(Integer)
+    # The asset may run until this date under an extension decision (NULL = no dated extension).
+    extension_until: Mapped[date | None] = mapped_column(Date)
+    extension_decision_no: Mapped[str | None] = mapped_column(Text)
+    extended_by: Mapped[str | None] = mapped_column(Text)
+    # The card-index text as written when it is not a plain date ("сентябрь 2026г.", a reason), for checking.
+    extension_note: Mapped[str | None] = mapped_column(Text)
+    source: Mapped[str | None] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(nullable=False, server_default=text("now()"))
+    updated_at: Mapped[datetime] = mapped_column(nullable=False, server_default=text("now()"))
+
+
 def fixed_asset_name_expression():
     from app.models.localization import FixedAssetTypeTranslation
 

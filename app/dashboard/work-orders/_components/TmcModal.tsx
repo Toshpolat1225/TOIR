@@ -10,6 +10,9 @@ import {
 } from "@/lib/api";
 import type { TmcDraft } from "./types";
 
+// A template can hold >1000 lines: draw them in pages so the window stays fast.
+const PAGE_SIZE = 100;
+
 type Props = {
   workTypeId: string;
   workTypeName: string;
@@ -41,6 +44,16 @@ export function TmcModal({
   onClose,
 }: Props) {
   const [localRows, setLocalRows] = useState(rows);
+  const [search, setSearch] = useState("");
+  const [shown, setShown] = useState(PAGE_SIZE);
+  const matchedRows = useMemo(() => {
+    const text = search.trim().toLowerCase();
+    if (!text) return localRows;
+    return localRows.filter((row) =>
+      `${row.name} ${row.invNo} ${row.note}`.toLowerCase().includes(text)
+    );
+  }, [localRows, search]);
+  const visibleRows = matchedRows.slice(0, shown);
   const [checkError, setCheckError] = useState<string | null>(null);
   const requestRows = useMemo(
     () =>
@@ -139,6 +152,8 @@ export function TmcModal({
   }
 
   function addRow() {
+    setSearch("");
+    setShown(localRows.length + 1); // the new row is last: make sure it is on screen
     setLocalRows((current) => [
       ...current,
       {
@@ -204,6 +219,32 @@ export function TmcModal({
         </header>
 
         <div className="overflow-auto p-4">
+          <div className="mb-3 flex flex-wrap items-center gap-2">
+            <input
+              aria-label="Поиск по позициям"
+              value={search}
+              onChange={(event) => { setSearch(event.target.value); setShown(PAGE_SIZE); }}
+              placeholder="Поиск по наименованию, коду или примечанию (например: МУҚОБИЛ)"
+              className={`${inputClass} max-w-md`}
+            />
+            <span className="text-xs text-gray-500">
+              Показано {Math.min(shown, matchedRows.length)} из {matchedRows.length}
+              {matchedRows.length !== localRows.length ? ` (всего ${localRows.length})` : ""}
+            </span>
+            {search.trim() && matchedRows.length > 0 && (
+              <button
+                type="button"
+                onClick={() => {
+                  if (!confirm(`Удалить из этого наряда найденные позиции (${matchedRows.length})? Шаблон вида работ не изменится.`)) return;
+                  const ids = new Set(matchedRows.map((row) => row.id));
+                  setLocalRows((current) => current.filter((row) => !ids.has(row.id)));
+                }}
+                className="rounded-md border border-red-300 px-2 py-1 text-xs text-red-700 hover:bg-red-50 dark:border-red-800 dark:text-red-300"
+              >
+                Удалить найденные ({matchedRows.length})
+              </button>
+            )}
+          </div>
           {checkError && (
             <p role="alert" className="mb-3 rounded bg-red-50 p-2 text-sm text-red-700 dark:bg-red-950 dark:text-red-300">
               {checkError}
@@ -222,7 +263,7 @@ export function TmcModal({
                 </tr>
               </thead>
               <tbody>
-                {localRows.map((row) => (
+                {visibleRows.map((row) => (
                   <tr key={row.id} className="border-b align-top">
                     <td className="p-2">
                       <select
@@ -324,16 +365,25 @@ export function TmcModal({
                     </td>
                   </tr>
                 ))}
-                {localRows.length === 0 && (
+                {visibleRows.length === 0 && (
                   <tr>
                     <td colSpan={6} className="p-8 text-center text-sm text-gray-500">
-                      Нет позиций. Добавьте строку или выберите позицию из справочника.
+                      {localRows.length > 0 ? "Ничего не найдено." : "Нет позиций. Добавьте строку или выберите позицию из справочника."}
                     </td>
                   </tr>
                 )}
               </tbody>
             </table>
           </div>
+          {matchedRows.length > shown && (
+            <button
+              type="button"
+              onClick={() => setShown((current) => current + PAGE_SIZE)}
+              className="mt-3 mr-2 rounded-md border px-3 py-2 text-sm"
+            >
+              Показать ещё {Math.min(PAGE_SIZE, matchedRows.length - shown)}
+            </button>
+          )}
           <button
             onClick={addRow}
             className="mt-3 inline-flex items-center gap-2 rounded-md border border-blue-300 px-3 py-2 text-sm text-blue-700 hover:bg-blue-50 dark:border-blue-800 dark:text-blue-300 dark:hover:bg-blue-950"

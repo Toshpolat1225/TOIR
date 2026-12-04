@@ -26,6 +26,10 @@ class Nomenclature(Base):
             "department_id", "name", name="nomenclature_department_id_name_key"
         ),
         Index("ix_nomenclature_code", "code"),
+        Index(
+            "uq_nomenclature_code", "code", unique=True,
+            postgresql_where=text("code IS NOT NULL AND btrim(code) <> ''"),
+        ),
     )
 
     id: Mapped[uuid.UUID] = mapped_column(

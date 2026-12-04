@@ -75,4 +75,4 @@ async def patch_user(
 ) -> User:
     if "is_active" in payload.model_fields_set and not await user_has_permission(db, actor, "users.set_active"):
         raise HTTPException(status_code=403, detail="Insufficient permissions")
-    return await update_user(db, user_id, payload, actor.id)
+    return await update_user(db, user_id, payload, actor.id, actor.role)

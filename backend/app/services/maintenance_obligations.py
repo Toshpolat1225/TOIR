@@ -27,6 +27,7 @@ from app.models.maintenance import (
     MaintenanceDisruption,
     MaintenanceInterval,
     MaintenancePlan,
+    interval_applies,
 )
 from app.models.wialon_units import WialonUnitRecord
 from app.models.localization import FixedAssetStatus
@@ -498,7 +499,7 @@ def evaluate_asset(
     raw: list[Obligation] = []
     drafts: list[ObligationDraft] = []
     for interval in intervals:
-        if not interval.is_active or asset.asset_type not in interval.asset_types:
+        if not interval.is_active or not interval_applies(interval, asset):
             continue
         key = (asset.id, interval.id)
         baseline = ctx.baselines.get(key)

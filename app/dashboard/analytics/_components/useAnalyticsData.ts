@@ -1,7 +1,7 @@
 "use client"
 
 import { useCallback, useEffect, useState } from "react"
-import { api } from "@/lib/api"
+import { api, listAll } from "@/lib/api"
 import { ApiHttpError } from "@/lib/api"
 
 export type SectionEfficiency = {
@@ -194,7 +194,7 @@ export function useAnalyticsData(): AnalyticsData {
     const aiRequest = Promise.all([
       api.analytics.list("ai-insights-summary", { limit: 1000, offset: 0 }),
       api.analytics.list("fleet-health", { limit: 1000, offset: 0 }),
-      api.fixedAssets.list({ limit: 1000, offset: 0 }),
+      listAll((limit, offset) => api.fixedAssets.list({ limit, offset })),
       api.mlInsights.list({ limit: 300, offset: 0 }).catch(() => null),
     ]).then(([insights, health, assets, ml]) => {
       setMlInsights((ml?.items ?? []).map((item, index) => {

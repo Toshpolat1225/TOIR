@@ -108,12 +108,15 @@ class MaintenanceInterval(Base):
         nullable=False,
         server_default=text("'{locomotive,diesel}'"),
     )
+    # Narrows the interval to these asset models (asset_models.id); NULL = every model of `asset_types`.
+    asset_model_ids: Mapped[list[uuid.UUID] | None] = mapped_column(ARRAY(UUID(as_uuid=True)))
     warn_percent: Mapped[Decimal] = mapped_column(
         Numeric(5, 2), nullable=False, server_default=text("10")
     )
     is_active: Mapped[bool] = mapped_column(
         Boolean, nullable=False, server_default=text("true")
     )
+
     created_at: Mapped[datetime] = mapped_column(
         nullable=False, server_default=text("now()")
     )
@@ -341,3 +344,11 @@ class AssetMeterDaily(Base):
     day: Mapped[date] = mapped_column(Date, primary_key=True)
     km: Mapped[Decimal | None] = mapped_column(Numeric(14, 2))
     hours: Mapped[Decimal | None] = mapped_column(Numeric(14, 3))
+
+
+def interval_applies(interval: object, asset: object) -> bool:
+    """The asset's type is listed on the interval and, when the interval is model-scoped, its model is one of them."""
+    if getattr(asset, "asset_type", None) not in getattr(interval, "asset_types", ()):
+        return False
+    model_ids = getattr(interval, "asset_model_ids", None)
+    return not model_ids or getattr(asset, "model_id", None) in model_ids

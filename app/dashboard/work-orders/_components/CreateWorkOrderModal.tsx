@@ -12,7 +12,6 @@ import {
   formatHours,
   toLocalInput,
   totalHours,
-  unitTypeForAsset,
   workTypesForAsset,
 } from "@/lib/work-order-defaults";
 import {
@@ -125,8 +124,8 @@ export function CreateWorkOrderModal({
       ? executorChoice
       : executorDefault;
   const availableWorkTypes = useMemo(
-    () => workTypesForAsset(workTypes, selectedAsset?.asset_type),
-    [workTypes, selectedAsset?.asset_type]
+    () => workTypesForAsset(workTypes, selectedAsset?.asset_type, selectedAsset?.series),
+    [workTypes, selectedAsset?.asset_type, selectedAsset?.series]
   );
   const repairTypeIds = repairs.map((repair) => repair.workTypeId);
   const duration = totalHours(workTypes, repairTypeIds);
@@ -150,12 +149,10 @@ export function CreateWorkOrderModal({
     setAssetId(value);
     const asset = assets.find((item) => item.id === value);
     if (asset?.section_id) setSectionId(asset.section_id);
-    // keep only repair types that fit the new asset (locomotive types do not apply to wagons)
-    const unit = unitTypeForAsset(asset?.asset_type);
-    if (unit) {
-      setRepairs((current) =>
-        current.filter((repair) => workTypes.find((item) => item.id === repair.workTypeId)?.unit_type === unit)
-      );
+    // keep only repair types that fit the new asset (locomotive types do not apply to wagons, ТЭМ types not to ПЭ2М)
+    if (asset) {
+      const fitting = new Set(workTypesForAsset(workTypes, asset.asset_type, asset.series).map((item) => item.id))
+      setRepairs((current) => current.filter((repair) => fitting.has(repair.workTypeId)))
     }
   }
 
@@ -367,7 +364,7 @@ export function CreateWorkOrderModal({
           departmentId={departmentId}
           repairs={repairs}
           workTypes={workTypes}
-          nomenclature={nomenclature.filter((item) => !departmentId || item.department_id === departmentId)}
+          nomenclature={nomenclature}
           norms={norms}
           lockTypes
           onSave={(value) => { setRepairs(value); setRepairsOpen(false); }}

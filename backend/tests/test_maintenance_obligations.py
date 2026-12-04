@@ -284,3 +284,19 @@ def test_a_parked_unit_with_enough_days_is_not_pulled_toward_the_norm():
     ctx = context(a, per_day=0, days=30)
     ctx.book.section_norms[(a.section_id, a.asset_type)] = D(100)
     assert ctx.pace_km(a).p50 == 0  # 30 days of zero stay zero: it keeps "не движется"
+
+
+def test_interval_scoped_to_models_applies_only_to_those_models():
+    from app.models.maintenance import interval_applies
+    model_a, model_b = uuid4(), uuid4()
+    scoped = SimpleNamespace(asset_types=["diesel"], asset_model_ids=[model_a])
+    open_ = SimpleNamespace(asset_types=["diesel"], asset_model_ids=None)
+    on_a = SimpleNamespace(asset_type="diesel", model_id=model_a)
+    on_b = SimpleNamespace(asset_type="diesel", model_id=model_b)
+    no_model = SimpleNamespace(asset_type="diesel", model_id=None)
+    wagon = SimpleNamespace(asset_type="wagon", model_id=model_a)
+    assert interval_applies(scoped, on_a)
+    assert not interval_applies(scoped, on_b)
+    assert not interval_applies(scoped, no_model)
+    assert not interval_applies(scoped, wagon)
+    assert interval_applies(open_, on_b) and interval_applies(open_, no_model)

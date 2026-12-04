@@ -26,6 +26,26 @@ describe("work order defaults", () => {
     assert.equal(workTypesForAsset(types, "crane").length, 3)
     assert.equal(workTypesForAsset(types, undefined).length, 3)
   })
+  it("offers only the work types of the asset's own equipment", () => {
+    const named = [
+      ["ТР-3 ТЭМ", "locomotive"], ["КР-2 ТЭМ", "locomotive"], ["ТР-3 2ТЭ116", "locomotive"], ["ТО-2 ПЭ2М/ПЭ2У", "locomotive"],
+      ["КР 2ВС-105", "wagon"], ["ДР 6ВС-60", "wagon"], ["ДР Цистерна", "wagon"], ["КР Платформа", "wagon"], ["ДР Хоппер", "wagon"],
+    ].map(([code, unit_type]) => ({ id: code, code, unit_type: unit_type as "locomotive" | "wagon" }))
+    const ids = (assetType: string, series?: string) => workTypesForAsset(named, assetType, series).map((t) => t.id)
+    assert.deepEqual(ids("diesel", "ТЭМ2"), ["ТР-3 ТЭМ", "КР-2 ТЭМ"])
+    assert.deepEqual(ids("diesel", "ТЭМ 2У"), ["ТР-3 ТЭМ", "КР-2 ТЭМ"])
+    assert.deepEqual(ids("diesel", "ТЭМ18 ДМ"), ["ТР-3 ТЭМ", "КР-2 ТЭМ"])
+    assert.deepEqual(ids("diesel", "2ТЭ116"), ["ТР-3 2ТЭ116"])
+    assert.deepEqual(ids("locomotive", "ПЭ-2м"), ["ТО-2 ПЭ2М/ПЭ2У"])
+    assert.deepEqual(ids("locomotive", "МПЭ-2у"), ["ТО-2 ПЭ2М/ПЭ2У"])
+    assert.deepEqual(ids("wagon", "2ВС-105"), ["КР 2ВС-105"])
+    assert.deepEqual(ids("wagon", "6ВС-60"), ["ДР 6ВС-60"])
+    assert.deepEqual(ids("tank_car", "№15-9724"), ["ДР Цистерна"])
+    assert.deepEqual(ids("platform", "13-401"), ["КР Платформа"])
+    assert.deepEqual(ids("hopper"), ["ДР Хоппер"])
+    // an unlisted diesel model falls back to the whole locomotive kind instead of an empty list
+    assert.equal(ids("diesel", "21").length, 4)
+  })
   it("formats hours", () => {
     assert.equal(formatHours(4), "4 ч")
     assert.equal(formatHours("2.5"), "2,5 ч")

@@ -22,9 +22,8 @@ export async function buildRepairDraft(
   departmentId: string | null,
   nomenclature: Nomenclature[]
 ): Promise<RepairDraft> {
-  const templates = departmentId
-    ? await api.workOrders.templateItems({ work_type_id: workType.id, department_id: departmentId })
-    : [];
+  // an asset section may have no department: the shared (department-less) templates still apply
+  const templates = await api.workOrders.templateItems({ work_type_id: workType.id, department_id: departmentId });
   return {
     id: crypto.randomUUID(),
     workTypeId: workType.id,

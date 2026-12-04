@@ -2,7 +2,7 @@ from datetime import datetime
 from typing import Any
 from uuid import UUID
 
-from sqlalchemy import func, select
+from sqlalchemy import false as sa_false, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.assets import FixedAsset, fixed_asset_name_expression, MileageHistory
@@ -143,6 +143,10 @@ async def list_maintenance_events(
                 WorkOrder.closed_at.is_not(None),
                 MaintenanceInterval.is_active.is_(True),
                 MaintenanceInterval.asset_types.any(asset.asset_type),
+                or_(
+                    MaintenanceInterval.asset_model_ids.is_(None),
+                    MaintenanceInterval.asset_model_ids.any(asset.model_id) if asset.model_id is not None else sa_false(),
+                ),
             )
             .distinct()
             .order_by(WorkOrder.closed_at.desc(), WorkOrder.id.desc())

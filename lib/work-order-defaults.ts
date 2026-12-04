@@ -1,6 +1,6 @@
 // Pure helpers for the "create work order" form: defaults that save typing and never break business rules.
 
-export type WorkTypeLike = { id: string; unit_type: "locomotive" | "wagon"; duration_hours?: number | string | null }
+export type WorkTypeLike = { id: string; code?: string; unit_type: "locomotive" | "wagon"; duration_hours?: number | string | null }
 
 /** `datetime-local` value (local time, minute precision). */
 export function toLocalInput(date: Date): string {
@@ -17,13 +17,43 @@ export function addHoursLocal(start: string, hours: number): string {
 /** Which work types fit this asset: locomotives/diesels get "locomotive" types, wagons "wagon"; unknown kinds see all. */
 export function unitTypeForAsset(assetType: string | null | undefined): "locomotive" | "wagon" | null {
   if (assetType === "locomotive" || assetType === "diesel") return "locomotive"
-  if (assetType === "wagon") return "wagon"
+  if (assetType === "wagon" || assetType === "hopper" || assetType === "tank_car" || assetType === "platform") return "wagon"
   return null
 }
 
-export function workTypesForAsset<T extends WorkTypeLike>(types: T[], assetType: string | null | undefined): T[] {
+const norm = (value: string) => value.toLowerCase().replace(/[\s\-_.]/g, "")
+
+/** Equipment named in a work type code: "ТР-3 ТЭМ" -> "ТЭМ", "КР-2 ПЭ2М/ПЭ2У" -> "ПЭ2М/ПЭ2У". Empty when the code names none. */
+function equipmentOf(code: string | undefined): string {
+  const index = (code ?? "").indexOf(" ")
+  return index < 0 ? "" : (code ?? "").slice(index + 1).trim()
+}
+
+const TYPE_EQUIPMENT: Record<string, string> = { hopper: "хоппер", platform: "платформа", tank_car: "цистерна" }
+
+function fitsEquipment(equipment: string, assetType: string | null | undefined, series: string | null | undefined): boolean {
+  const key = norm(equipment)
+  if (assetType && TYPE_EQUIPMENT[assetType]) return key === TYPE_EQUIPMENT[assetType]
+  const model = norm(series ?? "")
+  if (!model) return false
+  return key.split("/").some((part) => (part === "тэм" ? model.startsWith("тэм") : model.includes(part)))
+}
+
+/**
+ * Work types for this asset: the unit kind (locomotive / wagon) AND the equipment named in the code
+ * ("ТР-3 ТЭМ" only for ТЭМ locomotives, "КР 2ВС-105" only for 2ВС-105 wagons, "ДР Цистерна" only for tank cars).
+ * Types whose code names no equipment stay available for the whole kind. If the asset matches no named
+ * equipment at all (an unlisted model), the kind-level list is shown instead of an empty one.
+ */
+export function workTypesForAsset<T extends WorkTypeLike>(types: T[], assetType: string | null | undefined, series?: string | null): T[] {
   const unit = unitTypeForAsset(assetType)
-  return unit ? types.filter((t) => t.unit_type === unit) : types
+  const ofKind = unit ? types.filter((t) => t.unit_type === unit) : types
+  const exact = ofKind.filter((t) => {
+    const equipment = equipmentOf(t.code)
+    return !equipment || fitsEquipment(equipment, assetType, series)
+  })
+  const named = exact.some((t) => equipmentOf(t.code))
+  return named ? exact : ofKind
 }
 
 /** Sum of standard hours of the chosen types; `missing` lists ids without a duration (then no automatic end is set). */

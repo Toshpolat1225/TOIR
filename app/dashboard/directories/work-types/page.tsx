@@ -8,6 +8,7 @@ import {
 import Link from "next/link"
 import {
   api,
+  listAll,
   type WorkSubtask as ApiWorkSubtask,
   type WorkType as ApiWorkType,
   type WorkTypeTemplate,
@@ -794,12 +795,15 @@ export default function WorkTypesPage() {
 
   const fetchNomenclature = useCallback(async () => {
     try {
-      const response = await api.nomenclature.list({
-        limit: 1000,
-        sort_by: "name",
-        sort_order: "asc",
-      })
-      setNomenclature(response.items)
+      // Read all pages; show each name/code/unit once (the same item is kept for every department).
+      const all = (await listAll((limit, offset) => api.nomenclature.list({ limit, offset, sort_by: "name", sort_order: "asc" }))).items as NomenclatureItem[]
+      const seen = new Set<string>()
+      setNomenclature(all.filter((item) => {
+        const key = `${item.name}|${item.code ?? ""}|${item.unit}`.toLowerCase()
+        if (seen.has(key)) return false
+        seen.add(key)
+        return true
+      }))
     } catch (err) {
       setApiError(err instanceof Error ? err.message : "Не удалось загрузить номенклатуру")
       setNomenclature([])
@@ -829,9 +833,9 @@ export default function WorkTypesPage() {
 
   const fetchTemplates = useCallback(async () => {
     try {
-      const response = await api.workTypeTemplates.list({ limit: 1000, sort_by: "name", sort_order: "asc" })
+      const allTemplates = (await listAll((limit, offset) => api.workTypeTemplates.list({ limit, offset, sort_by: "id", sort_order: "asc" }))).items
       const tMap: Record<string, WorkTypeTmc[]> = {}
-      response.items.forEach((template, index) => {
+      allTemplates.forEach((template, index) => {
         const workTypeItems = tMap[template.work_type_id] ?? []
         workTypeItems.push(toWorkTypeTmc(template, index))
         tMap[template.work_type_id] = workTypeItems

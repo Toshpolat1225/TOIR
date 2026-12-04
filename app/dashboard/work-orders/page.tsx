@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { AlertCircle, Loader2 } from "@/components/ui/icons";
 import {
   api,
+  listAll,
   type Employee,
   type FixedAsset,
   type Nomenclature,
@@ -67,12 +68,12 @@ function WorkOrdersPage() {
         nomenclatureResult,
         normsResult,
       ] = await Promise.all([
-        api.fixedAssets.list({ limit: 1000, offset: 0 }),
-        api.employees.list({ limit: 1000, offset: 0 }),
-        api.sections.list({ limit: 1000, offset: 0 }),
-        api.workTypes.list({ limit: 1000, offset: 0 }),
-        api.nomenclature.list({ limit: 1000, offset: 0 }),
-        api.nomenclatureNorms.list({ limit: 1000, offset: 0 }),
+        listAll((limit, offset) => api.fixedAssets.list({ limit, offset })),
+        listAll((limit, offset) => api.employees.list({ limit, offset })),
+        listAll((limit, offset) => api.sections.list({ limit, offset })),
+        listAll((limit, offset) => api.workTypes.list({ limit, offset })),
+        listAll((limit, offset) => api.nomenclature.list({ limit, offset })),
+        listAll((limit, offset) => api.nomenclatureNorms.list({ limit, offset })),
       ]);
       setAssets(assetsResult.items);
       setEmployees(employeesResult.items);

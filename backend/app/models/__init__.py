@@ -1,4 +1,4 @@
-from app.models.assets import FixedAsset, MileageHistory, WialonSettings
+from app.models.assets import AssetServiceLife, FixedAsset, MileageHistory, WialonSettings
 from app.models.asset_models import AssetModel
 from app.models.analytics import DailyReadinessSnapshot
 from app.models.asset_source_links import AssetSourceLink

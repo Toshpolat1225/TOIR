@@ -1421,3 +1421,17 @@ Commit qilma. Yakunda o'zgargan fayllar, real tekshiruv natijalari va UNKNOWN ho
 ### Next task
 - Deploy (docs/AD_LOGIN.md), AD bilan kirishni tekshirish, keyin АГМК shlyuzi masalasi (IT) va DATA-05 (`today_tashkent`).
 
+
+## Ish turlari va ТМЦ normalari/shablonlari (2026-12-04)
+### Verified (bazadan ko'rilgan)
+- work_types: 32 ta (18 lokomotiv, 14 vagon), hujjatlardagi texnikalar bo'yicha; eski test turlari o'chirilgan.
+- nomenclature: 960 nom × 4 bo'lim (extra.source='1c_vedomost' — qaytarish kaliti).
+- repair_norm_items: 6320 qator, 20 ish turi (lokomotiv 4338, vagon ДР/КР 1238, hopper/ВРП/ПТОВ 744), bad_rows=0.
+- work_type_templates: 5269 qator, 20 ish turi: spravochnikda bor pozitsiya → nomenclature_id (lokomotiv: Электровозное депо, vagon: Участок ВРП), qolgani nom bilan (department=NULL), muqobillar izohda "МУҚОБИЛ".
+- app/dashboard/directories/work-types/page.tsx: shablonlar va nomenklatura hamma sahifa bo'yicha o'qiladi; frontend qayta yig'ilgan (yig'ilgan faylda yangi kod bor).
+### NOT TESTED
+- Sahifani brauzerda ko'z bilan tekshirish; ПТОВ normasi butun uchastka uchun oylik (basis per_month_per_unit shartli); qiymatlar hujjat bilan qator-qator solishtirilmagan.
+### Ochiq
+- Normasiz ish turlari: ПЭ2М/ПЭ2У, 2ТЭ116 КР/ТР-1/ТО, ТО-1 ТЭМ (hujjat yo'q).
+- 8 ta maintenance_intervals work_type_id=NULL; 2016/2019 interval tanlovi; sxema kengayishi; ГСМ; oxirgi ta'mir sanalari (km kerak).
+- Zaxiralar: /home/user/toir_*_20261204.sql.

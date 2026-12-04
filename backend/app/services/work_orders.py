@@ -10,7 +10,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.identity import User
-from app.models.maintenance import MaintenancePlan
+from app.models.maintenance import MaintenancePlan, interval_applies
 from app.models.work_orders import WorkOrder
 from app.repositories import work_orders as repository
 from app.repositories import maintenance as maintenance_repository
@@ -261,7 +261,7 @@ async def create_order(
             asset is None
             or interval is None
             or not interval.is_active
-            or asset.asset_type not in interval.asset_types
+            or not interval_applies(interval, asset)
         ):
             raise HTTPException(
                 status_code=422,
@@ -551,9 +551,9 @@ async def check_norms(
 
 
 async def list_template_items(
-    db: AsyncSession, user: User, work_type_id: UUID, department_id: UUID
+    db: AsyncSession, user: User, work_type_id: UUID, department_id: UUID | None
 ) -> list[dict[str, Any]]:
-    if user.role == "master":
+    if user.role == "master" and department_id is not None:
         section = await repository.get_section(db, user.section_id) if user.section_id else None
         if section is None or section.department_id != department_id:
             raise _not_found()

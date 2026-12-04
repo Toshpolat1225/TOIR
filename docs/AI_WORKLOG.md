@@ -731,3 +731,107 @@ Rassvet (qum+terrakota) va Sakura (atirgul+siren): CSS tokenlar + hover/active/k
 - Ma'lumot: 2218 eski run 100 tadan bo'lib tozalandi (`reading_ids` o'chirildi, `reading_count/min/max` + `reading_ids_pruned=true` qo'yildi); 7 ta qotib qolgan `running` run tegilmadi. Qaytarib bo'lmaydi — rollback: `backups/manual-before-reduce-20261203.dump` (2,67 GB, qo'lda, avtomatik o'chirilmaydi).
 - `VACUUM FULL mileage_calculation_runs`: 2628 MB → 9,8 MB; baza 9,1 → 6,5 GB; yangi dump (o'lchandi) ≈ 1,01 GB.
 - Qoldi: katta jadvallar audit_logs 1,5 GB, mileage_calculation_inputs 1,4 GB, wagon_mileage_ledger 1,1 GB, wialon_odometer_readings 0,8 GB. Tungi dump (21:00 UTC) hajmi NOT TESTED. Rollback nusxa kerak bo'lmasa qo'lda o'chirish mumkin.
+
+## 2026-12-04 — import_docs tahlili va tayyor (staging) to'plam
+- 27 hujjat o'qildi, DB bilan solishtirildi (hisobot: import_docs/_ANALIZ_HISOBOT.md, git'da ignor).
+- `scripts/import_prep/{dump_docs,build_ready}.py` yozildi; chiqish `import_docs/_ready/` (ignor). DB ga yozilmadi.
+- Tekshirilmadi: importerlar bilan dry-run, sxema o'zgarishlari (tasdiq kerak), ГСМ (jadval ustunlari siljigan, tayyor emas).
+
+## 2026-12-04 — Lokomotiv TMC normalari yuklandi
+- Yangi ish turlariga (КР-2 ТЭМ, ТР-3 ТЭМ, ТР-3 2ТЭ116, ТР-1 ТЭМ, ТО-3 ТЭМ, ТО-2 ТЭМ) `repair-norms-import --apply` orqali 4338 qator yuklandi (1763+1761+295+262+149+108). bad_rows=0.
+- Manba: docs/imports/norms/loco/ (manifest work_type_code yangi nomlarga almashtirildi, vaqtincha nusxa).
+- Backup: /home/user/toir_before_loco_norms_20261204.sql. Qaytarish: repair_norm_items ni shu ish turlari bo'yicha o'chirish.
+- Ma'lum manba xatolari o'zgartirilmadi: Кисть малярная, Двухмашинный агрегат, ТО-3 Шпилька, 2ТЭ116 bo'lim arifmetikasi; ТЭМ18 — ТЭМ2 normasi analogiya bilan.
+- ПЭ2М/ПЭ2У va 2ТЭ116 (ТР-1/ТО) normalari hujjatda yo'q — yuklanmadi.
+
+## 2026-12-04 — Vagon TMC normalari yuklandi
+- ДР va КР: 2ВС-105, 6ВС-60, Платформа, Цистерна (8 to'plam, 1238 qator, bad_rows=0) `repair-norms-import --apply` bilan yangi ish turlariga yuklandi. Manba: docs/imports/norms/ (manifest kodlari "КРВ"→"КР <texnika>", "ДР"→"ДР <texnika>" ga almashtirildi).
+- Backup: /home/user/toir_before_wagon_norms_20261204.sql (yuklashdan oldin, jadval bo'sh edi).
+- Yuklanmadi: ВРП, ПТОВ (ТОВ), Хоппер — hujjat normalari bloklangan (hopper turi va ВРП/ТОВ asosi hal qilinmagan).
+
+## 2026-12-04 — Ish turlari ТМЦ shablonlari (work_type_templates)
+- repair_norm_items dan Справочник номенклатуры ga faqat aniq mos (harf-raqam bo'yicha normallashtirilgan nom + birlik bir xil) qatorlar shablonga qo'shildi: 196 qator = 49 pozitsiya × 4 bo'lim. Dublikat yo'q (work_type+department+nomenclature unikal).
+- Shablon: ДР 6ВС-60 (1), ДР Цистерна (1), КР-2 ТЭМ (22), ТР-3 ТЭМ (22), ТР-3 2ТЭ116 (3). Miqdor = norma, note da manba qator raqami.
+- Qo'shilmadi: muqobil qatorlar; oylik asosli normalar (ТР-1/ТО-2/ТО-3 ТЭМ); birligi mos kelmaganlar (Стекло триплекс кв.м≠шт, Пакетник к-т≠шт); "Кольцо 12Д49.128.69" ≠ "Кольцо 1-2 Д49.128.69" (shubhali).
+- Qaytarish: DELETE FROM work_type_templates (jadval avval bo'sh edi).
+
+## 2026-12-04 — Shablonlar to'liq qayta qurildi (hamma normalar)
+- work_type_templates avvalgi 196 qator o'chirilib, barcha repair_norm_items (5576) asosida qayta yaratildi: 14 ish turi, jami ~5100 qator.
+- Spravochnikda aniq (yoki ko'rib chiqilgan 6 juftlik: Кран 4301, Цилиндр тормозной 507Б, Подшипник 3611, Секция Р62, Компрессор КТ-6, Вкладыш упорный) mos va birligi bir xil → nomenclature_id bilan, 4 bo'limga alohida.
+- Qolganlari → nom bo'yicha (name), department=NULL (hamma bo'limga ko'rinadi), norma birligi bilan.
+- Bir ish turida bir xil nom+birlik — miqdorlar yig'ildi (turli tugunlar), note da pozitsiya raqamlari.
+- Muqobil qatorlar alohida, note "МУҚОБИЛ". Oylik normalar note da belgilangan.
+- Qaytarish: DELETE FROM work_type_templates.
+
+## 2026-12-04 — Shablonlar qayta (sahifaga moslab)
+- Sahifa /dashboard/directories/work-types shablonlarni limit=1000 bilan, ish turi filtrisiz yuklaydi → 4724 qator ko'rinmay qoldi, 4 bo'lim nusxasi esa dublikat bo'lib ko'rindi. Shablon faqat Справочник ТМЦ ga bog'langan pozitsiyalar bilan qayta qurildi: bitta qator (ish turi+pozitsiya), bo'lim: lokomotiv → Электровозное депо, vagon → Участок ВРП.
+- To'liq normalar (5576 qator) repair_norm_items da qoladi.
+- Frontend (page.tsx) o'zgartirilmadi: shablonlar va nomenklatura ro'yxati 1000 tadan kesiladi — nomenklatura combobox 3840 dan faqat 1000 tasini ko'rsatadi.
+
+## 2026-12-04 — Shablonlar to'liq + sahifa tuzatildi
+- work_type_templates qayta: har ish turi uchun hujjatdagi barcha normalar (spravochnikdagilar nomenclature_id bilan, bo'limsiz bir nusxa; qolgani name bilan; muqobillar "МУҚОБИЛ" izohi bilan). 
+- app/dashboard/directories/work-types/page.tsx: fetchTemplates endi barcha sahifalarni o'qiydi (avval 1000 bilan kesilgan). Frontend qayta yig'ildi.
+
+## 2026-12-04 — Hopper/ВРП/ПТОВ normalari, combobox, yakun
+- fixed_asset_types ga 'hopper' (Хоппер-дозатор, amber) qo'shildi (repair_norm_items FK talab qildi).
+- repair-norms-import: ДР/КР/ВРП Хоппер, ВРП 2ВС-105, ВРП 6ВС-60, ПТОВ 2ВС-105 (jami 744 qator, bad_rows=0). ПТОВ — norm_group "ЖДЦ-1: весь участок за месяц (не на 1 вагон)".
+- Shablonlar shu ish turlari uchun qo'shildi → 5269 qator, 20 ish turi. Backup: /home/user/toir_before_hopper_vrp_20261204.sql.
+- page.tsx: nomenklatura combobox hamma sahifani o'qiydi va name|code|unit bo'yicha bir martadan ko'rsatadi. Frontend qayta yig'ildi.
+- Loko oxirgi ta'mir (04_baseline_ready.csv) dry-run: km yo'qligi uchun yozilmadi (hujjatda km yo'q, to'qimadik).
+- Normasiz qolgan ish turlari: ПЭ2М/ПЭ2У (hammasi), 2ТЭ116 КР/ТР-1/ТО, ТО-1 ТЭМ — hujjat yo'q.
+
+## 2026-12-04 — Справочник ТМЦ: bitta umumiy, unikal Код
+- Foydalanuvchi qarori: spravochnik bo'limlar bo'yicha emas, hamma uchun bitta. 3 bo'lim nusxasi (2880 qator) o'chirildi; qoldi 960 qator (department_id = Электровозное депо, texnik ravishda — ustun NOT NULL). Backup: /home/user/toir_before_nomenclature_merge_20261204.sql.
+- Kodsiz 36 qatorning (9 nom × 4) kodi nom oxiridagi 1C raqamidan tiklandi. Natija: 960 qator = 960 unikal kod.
+- Migratsiya 0047_nomenclature_unique_code (+ model): code bo'yicha qisman unikal indeks. Baza 0047 ga ko'tarildi.
+- Shablonlar: spravochnikka bog'langan 70 qator department_id=NULL (hamma bo'limga ko'rinadi), nomenclature_id bitta nusxaga ko'chirildi. Yetim yo'q.
+- NOT DONE: department_id ni nullable qilish/olib tashlash (sxema va UI o'zgarishi) — hozircha formal ravishda bitta bo'limga bog'liq.
+
+## 2026-12-04 — Naryad-zadaniya: shablon va vid rabota tuzatishlari
+- Xato: texnikalar uchastkasi (ЖДЦ-1/2) bo'limsiz bo'lgani uchun forma shablon so'ramasdi. Tuzatildi: GET /work-orders/template-items department_id ixtiyoriy (None → faqat bo'limsiz shablonlar), tartib nom bo'yicha; forma har doim so'raydi (repairDraft.ts, lib/api.ts, routers/services/repositories work_orders).
+- Xato: vid rabota ro'yxati faqat lokomotiv/vagon bo'yicha edi. Endi kod oxiridagi texnika nomi (ТЭМ, 2ТЭ116, ПЭ2М/ПЭ2У, 2ВС-105, 6ВС-60, Цистерна, Платформа, Хоппер) texnika `series`/asset_type bilan mos keladi (lib/work-order-defaults.ts, testlar qo'shildi, node 22 da 9/9). Noma'lum model (masalan "21") — butun tur ro'yxati. Tahrirlash oynasida ham filtr.
+- Spravochnik umumiy bo'lgani uchun formalardagi "department_id === departmentId" nomenklatura filtri olib tashlandi (aks holda ЖДЦ/ВРП da bo'sh bo'lardi).
+- TmcModal: qidiruv (nom/kod/izoh), 100 tadan sahifalash, "Удалить найденные" (faqat shu naryadda; shablon o'zgarmaydi).
+- NOT TESTED: haqiqiy naryad yaratish (token yasash taqiqlandi), brauzerda ko'rish.
+
+## 2026-12-04 — 1000 tadan kesilishi tuzatildi
+- lib/api.ts: `listAll()` yordamchisi (barcha sahifalarni o'qiydi, id bo'yicha takrorlarni olib tashlaydi). Qo'llandi: naryadlar sahifasi (texnika, xodim, uchastka, vid rabota, nomenklatura, me'yorlar), analitika (texnika), vid rabota sahifasi (shablon, nomenklatura).
+- Boshqa ~33 joyda `limit: 1000` qoldi (tegilmadi). Frontend qayta yig'ildi (tsc o'tdi). Brauzerda tekshirilmadi.
+
+## 2026-12-04 — Intervallar qayta yaratildi (vid rabota bo'yicha)
+- Eski 8 interval (КР/СР/ТО-1..3/ТР-1..3, km: 5000…1 600 000 — hujjatda yo'q, test) o'chirildi (reja/baseline/naryad yo'q edi). Zaxira: /home/user/toir_before_intervals_20261204.sql.
+- Yangi 30 interval, har biri o'z vid rabotasiga bog'langan (code = vid rabota kodi). Manba: ППР 2019 (lokomotivlar), Norma_2027 "Interval remonta vagonov" (vagonlar; reja) + ППР 2019 chegarasi (tolerance_pct).
+- Kodlash: interval_days = reja oralig'ining yuqori chegarasi, lead_days = (max−min) (oyna min dan ochiladi, ≤1000), tolerance_pct = ППР "не более" chegarasiga yetguncha (≤100), КР lokomotiv = faqat "не более" chegara; ТО-1 = 12 soat. km yo'q (hujjatda yo'q). rank: ТО-1<ТО-2<ТО-3<ТР-1<ТР-2<ТР-3<КР (vagon: ПТОВ<ВРП<ДР<КР).
+- Sxema: migratsiya 0048 (maintenance_intervals.asset_model_ids uuid[] NULL) + `interval_applies()` (models/maintenance.py) — 5 joyda asset_type tekshiruvi o'rniga, ml.py SQL. Test qo'shildi, 71 o'tdi.
+- Qamrab olinmadi: ТР-2 ПЭ2М/ПЭ2У ("3 или 1,5 года после ТР-3" — matn), ТО-3 ПЭ2М/ПЭ2У ("по техническому состоянию"), ВРП/ТО "xo'jalik" varianti (ruda varianti olindi), EL-1, 2016/2020/2013 hujjatlari. cli `seed-intervals` eski km intervallarni qayta yaratadi — ishlatmang.
+
+## 2026-12-04 — Oxirgi ta'mir sanalari (kun bo'yicha) yuklandi
+- maintenance-baseline-import endi interval kodini model bo'yicha ham tekshiradi (interval_applies). CSV (scratchpad baseline_days.csv): 04_baseline_ready (68) + 04b_baseline_blocked (2962); eski kodlar yangi interval kodlariga o'tkazildi (КР→КР-2 <texnika>, КРВ→КР, ВРП*→ВРП, ТОВ*→ПТОВ 2ВС-105; texnika modeli bo'yicha). km=0 (interval kunlik, km ishlatilmaydi).
+- Dry-run: 3030 qator, 0 xato → --apply: asset_maintenance_baseline = 3030 (source=import).
+- Yon ta'sir (reconcile_asset): dvigatel avtomatik 1839 ta maintenance_plan (scheduled) yaratdi — 1147 muddati o'tgan, 692 kelgusi. Qaytarish: DELETE FROM maintenance_plan (jadval avval bo'sh edi).
+- Yuklanmadi: 04c_baseline_rejected (214: 150 ta inv tizimda yo'q, 28 kartotekada takror, sana yo'q/noto'g'ri) + 38956 inv ikki texnikaga mos (2 qator).
+
+## 2026-12-04 — Adminlar admin roli bera oladi
+- Foydalanuvchi so'rovi: `Admin role assignment is protected` (services/users.py) o'rniga adminlar boshqalarga admin roli bera olsin.
+- O'zgarish: `admin_grant_allowed()` — admin roli faqat actor.role == "admin" bo'lsa beriladi (management va boshqalar uchun 403 qoladi). Router actor.role ni uzatadi. Adminni tushirish ("The admin role is protected") va oxirgi adminni himoyalash O'ZGARMADI. Test: tests/test_admin_grant_rule.py (2 o'tdi). Backend qayta yig'ildi.
+- Rolni o'zgartirish odatdagi PATCH /users/{id} orqali, audit jurnaliga tushadi.
+- NOT TESTED: haqiqiy PATCH (token yo'q); sahifada rol ro'yxatida "admin" tanlovi ko'rinishi (frontend alohida cheklashi mumkin).
+
+## 2026-12-04 — worker.csv → Работники (employees)
+- worker.csv (cp1251, ';', 5575 qator, УПЖТ kadrlari) → import_docs/_ready/employees_ready.csv (5166, UTF-8). Birlashtirish: tab_number unikal, shuning uchun takror tab raqamlarda faol yozuv (yoki eng so'nggi) qoldirildi; 409 ta o'tkazib yuborildi (309 ta — o'sha odam qayta ishga olingan, 100 ta — tab raqami boshqa odamga o'tgan): import_docs/_ready/employees_skipped_duplicates.csv.
+- Yuklandi: 5166 xodim (2543 faol — hammasi; 2623 ishdan ketgan is_active=false). full_name=Fio, position=Prof, tab_number=Tab Num. Bog'lanish: Code Dep = sections.code (3102→ЖДЦ-1, 3103→ЖДЦ-2, 3104→ЖДЦ-3). Tizimda yo'q 12 kod (3100, 3101, 3105–3113, 3115) uchun УПЖТ ostida "Подразделение <kod>" bo'linmalari yaratildi (nomini foydalanuvchi keyin o'zgartiradi).
+- Yuklanmadi (ustun yo'q): jins, tug'ilgan sana, razryad, ish staji, qabul/ko'chirish sanalari.
+- 3 ta foydalanuvchi (Эркинов, Маназаров, Тулдибаев) FIO bo'yicha xodim bilan mos keldi.
+- Qaytarish: DELETE FROM employees; DELETE FROM sections WHERE name LIKE 'Подразделение %'.
+
+## 2026-12-04 — Parkka 51 texnika qo'shildi + ularning ta'mir sanalari
+- 02_fleet_additions_ready.csv dan: 30 hopper (modellar 55-76, 19-4101 yangi, asset_type=hopper; ЖДЦ-2), 20 platforma 13-401 (yangi bo'linma "ЖДЦ-4", УПЖТ ostida — kartotekada shu nom; hujjatda tavsifi yo'q), 1 tsisterna №15-1548. Jami texnika 1126. Ilova ("application") ustuni uchun maydon yo'q — yuklanmadi.
+- Ularning oxirgi ta'mir sanalari (04c dan "inv tizimda yo'q" 150 qatordan 127 tasi) maintenance-baseline-import bilan yuklandi (ДР/КР/ВРП Хоппер, ДР/КР Платформа, ДР Цистерна). 23 qator: inv tizimda hamon yo'q (2ВС-105/6ВС-60, kartotekada yo'q: 37528, 37581, 37631, 38150, 38152 …) — texnika ma'lumoti yo'q, qo'shilmadi.
+- Yon ta'sir: dvigatel yangi rejalarni avtomatik yaratadi (maintenance_plan soni oshdi).
+
+## 2026-12-04 — Xizmat muddati (kartoteka) yuklandi
+- Yangi jadval asset_service_life (migratsiya 0049 + model AssetServiceLife): xizmat muddati tugash yili, uzaytirish sanasi, qaror raqami, kim uzaytirgan, kartoteka matni (note), manba.
+- 03_service_life_ready.csv → import_docs/_ready/service_life_ready.csv: "01.03.2029г." kabi 96 ta sana (avval o'qilmagan) ajratildi; 20 ta matn (masalan "Срок служба более удвоенного") note ga; "сентябрь 2026г." → oy oxiri (note da belgilangan).
+- Yuklandi 1037 texnika (vagon 833, tsisterna 130, platforma 44, hopper 30). Kartotekada inv raqami takror bo'lgan 14 juft (har xil zavod raqami) — zavod raqami bo'yicha ajratildi; 2 qator mos tushmadi (yuqoridagi ro'yxat).
+- Hali foydalanilmaydi: sahifa/hisobotda ko'rinmaydi, rejaga ta'sir qilmaydi. Muddati o'tganlarni (extension_until < bugun) hisoblash — keyingi qadam. Qaytarish: DROP jadval (alembic downgrade 0048).
+- `alembic check` oldindan mavjud xato beradi (nomenclature_norms uzun indeks nomi), bu o'zgarishga aloqasi yo'q.

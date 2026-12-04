@@ -95,11 +95,17 @@ async def create_ad_user(db: AsyncSession, payload: AdUserCreate) -> User:
     return user
 
 
+def admin_grant_allowed(current_role: str, next_role: str, actor_role: str | None) -> bool:
+    """Only an administrator may give the admin role to someone who does not have it yet."""
+    return not (current_role != "admin" and next_role == "admin") or actor_role == "admin"
+
+
 async def update_user(
     db: AsyncSession,
     user_id: UUID,
     payload: UserUpdate,
     actor_id: UUID,
+    actor_role: str | None = None,
 ) -> User:
     await db.execute(select(func.pg_advisory_xact_lock(782134992)))
     user = await get_user(db, user_id)
@@ -108,7 +114,7 @@ async def update_user(
 
     changes = payload.model_dump(exclude_unset=True)
     next_role = changes.get("role", user.role)
-    if user.role != "admin" and next_role == "admin":
+    if not admin_grant_allowed(user.role, next_role, actor_role):
         await db.rollback()
         raise HTTPException(status_code=403, detail="Admin role assignment is protected")
     next_active = changes.get("is_active", user.is_active)
