@@ -123,7 +123,7 @@ async def patch_work_order(
 
 @router.delete("/{order_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def remove_work_order(
-    order_id: UUID, _: WorkOrderDeleter, db: DatabaseSession
+    order_id: UUID, current_user: WorkOrderDeleter, db: DatabaseSession
 ) -> Response:
-    await service.delete_order(db, order_id)
+    await service.delete_order(db, order_id, current_user)
     return Response(status_code=status.HTTP_204_NO_CONTENT)

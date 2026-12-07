@@ -25,6 +25,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.timeutil import today_local
 
 MAX_FILE_BYTES = 10 * 1024 * 1024
+MAX_UNPACKED_BYTES = 100 * 1024 * 1024  # zip-bomb guard: the sum of unpacked sizes of an .xlsx (CODEX INJ-05)
 MAX_ROWS = 50000
 NS = {"m": "http://schemas.openxmlformats.org/spreadsheetml/2006/main", "r": "http://schemas.openxmlformats.org/officeDocument/2006/relationships"}
 
@@ -76,6 +77,8 @@ def read_xlsx(content: bytes) -> list[tuple[str, list[list[str]]]]:
     except zipfile.BadZipFile as exc:
         raise ImportError_("Файл не является .xlsx") from exc
     with z:
+        if sum(info.file_size for info in z.infolist()) > MAX_UNPACKED_BYTES:
+            raise ImportError_("Файл слишком большой после распаковки")
         names = set(z.namelist())
         if "xl/workbook.xml" not in names:
             raise ImportError_("Файл не является .xlsx")

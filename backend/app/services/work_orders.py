@@ -9,6 +9,7 @@ from fastapi import HTTPException
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.timeutil import today_local
 from app.models.identity import User
 from app.models.maintenance import MaintenancePlan, interval_applies
 from app.models.work_orders import WorkOrder
@@ -472,7 +473,7 @@ async def update_order(
             await repository.replace_repairs(db, order.id, payload.repairs or [])
         if requested_status == "completed":
             await maintenance_lifecycle.complete_plan_for_order(
-                db, order, datetime.now(timezone.utc).date(), user=user
+                db, order, today_local(), user=user
             )
         elif requested_status == "cancelled":
             await maintenance_lifecycle.release_plan_for_order(
@@ -488,8 +489,15 @@ async def update_order(
     return await get_order(db, user, order_id)
 
 
-async def delete_order(db: AsyncSession, order_id: UUID) -> None:
-    order = await repository.get_order(db, order_id, lock=True)
+async def delete_order(db: AsyncSession, order_id: UUID, user: User | None = None) -> None:
+    if user is not None and user.role == "master" and user.section_id is None:
+        raise _not_found()
+    order = await repository.get_order(
+        db,
+        order_id,
+        master_section_id=user.section_id if user is not None and user.role == "master" else None,
+        lock=True,
+    )
     if order is None:
         raise _not_found()
     await maintenance_lifecycle.release_plan_for_order(

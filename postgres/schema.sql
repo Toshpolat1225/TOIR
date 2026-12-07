@@ -626,6 +626,7 @@ CREATE TABLE maintenance_intervals (
     tolerance_pct  numeric(5,2) NOT NULL DEFAULT 10,   -- limitdan oshishga ruxsat (intervalning %)
     lead_days      integer NOT NULL DEFAULT 7,         -- ehtiyotkor sanadan necha kun oldin rejalash boshlanadi
     asset_types    text[] NOT NULL DEFAULT '{locomotive,diesel}',
+    asset_model_ids uuid[],                            -- NULL = hamma model; aks holda faqat shu modellar (0048)
     warn_percent   numeric(5,2) NOT NULL DEFAULT 10,   -- chegaraga shuncha % qolganda ogohlantirish
     is_active      boolean NOT NULL DEFAULT true,
     created_at     timestamptz NOT NULL DEFAULT now(),
@@ -634,6 +635,21 @@ CREATE TABLE maintenance_intervals (
     CONSTRAINT ck_interval_tolerance_range CHECK (tolerance_pct >= 0 AND tolerance_pct <= 100),
     CONSTRAINT ck_interval_lead_days_range CHECK (lead_days >= 0 AND lead_days <= 1000)
 );
+
+-- Texnikaning me'yoriy xizmat muddati va uzaytirish qarori (0049)
+CREATE TABLE asset_service_life (
+    asset_id              uuid PRIMARY KEY REFERENCES fixed_assets(id) ON DELETE CASCADE,
+    service_life_end_year integer,
+    extension_until       date,
+    extension_decision_no text,
+    extended_by           text,
+    extension_note        text,
+    source                text,
+    created_at            timestamptz NOT NULL DEFAULT now(),
+    updated_at            timestamptz NOT NULL DEFAULT now()
+);
+CREATE TRIGGER trg_asset_service_life_updated BEFORE UPDATE ON asset_service_life
+    FOR EACH ROW EXECUTE FUNCTION set_updated_at();
 
 -- =====================================================================
 -- 5. TMC NOMENKLATURASI VA NORMATIVLAR

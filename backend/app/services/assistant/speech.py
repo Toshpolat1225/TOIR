@@ -118,8 +118,8 @@ async def status(*, transport: httpx.AsyncBaseTransport | None = None, force: bo
             body = response.json() if response.status_code == 200 else {}
             if body.get("ok") and body.get("loaded"):
                 result = AssistantStatus(voice_available=True, voice_model=body.get("model") or settings.whisper_model, max_audio_s=MAX_AUDIO_S, browser_stt=settings.assistant_browser_stt)
-        except (httpx.HTTPError, ValueError):
-            pass
+        except (httpx.HTTPError, ValueError) as exc:
+            logger.warning("Whisper status check failed: %s", type(exc).__name__)
     _status_cache = (now, result)
     return result
 

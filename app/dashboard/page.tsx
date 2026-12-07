@@ -89,6 +89,7 @@ export default function DashboardPage() {
   const [summary, setSummary] = useState<DashboardSummary>(EMPTY_SUMMARY)
   const [effectiveSectionName, setEffectiveSectionName] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
+  const [loadError, setLoadError] = useState(false)
   const hasLoadedRef = useRef(false)
   const refreshTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
@@ -105,10 +106,12 @@ export default function DashboardPage() {
       )
       const summaryData = await api.dashboard.getSummary({ section_id: effectiveSection ?? undefined });
       setSummary(summaryData);
+      setLoadError(false)
     } catch (e) {
+      // A failed load is NOT «no data»: keep what was shown before, and say so (CODEX UI-01)
       console.error("Ошибка загрузки дашборда:", e)
       setEffectiveSectionName(effectiveSection ? "—" : null)
-      setSummary(EMPTY_SUMMARY)
+      setLoadError(true)
     } finally {
       hasLoadedRef.current = true
       setLoading(false)
@@ -330,11 +333,20 @@ export default function DashboardPage() {
             {"Обновить"}
           </button>
           <div className="flex items-center gap-2 px-3 py-1.5 bg-emerald-50 dark:bg-emerald-950 border border-emerald-200 dark:border-emerald-800 rounded-full">
-            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-            <span className="text-xs font-medium text-emerald-700 dark:text-emerald-400">{"Данные из БД · актуально"}</span>
+            <span className={`w-2 h-2 rounded-full ${loadError ? "bg-red-500" : "bg-emerald-500 animate-pulse"}`} />
+            <span className="text-xs font-medium text-emerald-700 dark:text-emerald-400">{loadError ? "Ошибка загрузки" : "Данные из БД · актуально"}</span>
           </div>
         </div>
       </div>
+
+      {loadError && (
+        <div role="alert" className="flex flex-wrap items-center gap-3 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/40 dark:text-red-300">
+          <span>{hasLoadedRef.current && summary !== EMPTY_SUMMARY ? "Не удалось обновить данные. Показаны последние загруженные значения, они могут быть устаревшими." : "Не удалось загрузить данные дашборда. Нули ниже не означают, что данных нет."}</span>
+          <button type="button" onClick={() => loadData()} disabled={loading} className="rounded-full border border-red-300 bg-white px-3 py-1 text-xs font-medium text-red-700 hover:bg-red-50 disabled:opacity-50 dark:border-red-800 dark:bg-gray-900 dark:text-red-300">
+            {"Повторить"}
+          </button>
+        </div>
+      )}
 
       <Carousel opts={{ loop: true }} className="overflow-hidden rounded-2xl">
         <CarouselContent className="ml-0">

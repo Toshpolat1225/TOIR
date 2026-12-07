@@ -180,7 +180,7 @@ class GtkWagonMileageLog(Base):
         ForeignKey("fixed_assets.id", ondelete="CASCADE"),
         nullable=False,
     )
-    loco_asset_id: Mapped[UUID] = mapped_column(UUID(as_uuid=True), nullable=False)
+    loco_asset_id: Mapped[UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("fixed_assets.id", ondelete="CASCADE"), nullable=False)
     train_gtk_id: Mapped[int] = mapped_column(Integer, nullable=False)
     period_from: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     period_to: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)

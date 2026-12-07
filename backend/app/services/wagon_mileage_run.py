@@ -545,11 +545,24 @@ async def run_wagon_mileage(
         if not acquired:
             return {"dry_run": False, "skipped": True, "reason": "run_in_progress"}
         try:
+            # Holding the advisory lock proves no other run is alive: any row still «running» belongs to a dead process (CODEX INT-04)
+            await _close_interrupted_runs(db)
             return await _execute_run(db)
         finally:
             await lock_connection.scalar(
                 select(func.pg_advisory_unlock(lock_expression))
             )
+
+
+async def _close_interrupted_runs(db: AsyncSession) -> int:
+    """Mark the rows left «running» by a killed or restarted process as failed. Call ONLY while holding RUN_LOCK_KEY."""
+    result = await db.execute(
+        update(MileageCalculationRun)
+        .where(MileageCalculationRun.status == "running")
+        .values(status="failed", completed_at=datetime.now(timezone.utc), error="interrupted")
+    )
+    await db.commit()
+    return result.rowcount or 0
 
 
 async def _fail_run(db: AsyncSession, run_id: UUID, exc: Exception) -> None:
