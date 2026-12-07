@@ -4,7 +4,7 @@ from typing import Any
 from uuid import UUID
 
 from fastapi import APIRouter, WebSocket, WebSocketDisconnect
-from jose import JWTError, jwt
+import jwt
 from sqlalchemy import select
 
 from app.core.config import settings
@@ -28,7 +28,7 @@ async def _authenticate(token: str) -> tuple[User | None, float | None]:
             return None, None
         user_id = UUID(claims["sub"])
         expires_at = float(claims["exp"])
-    except (JWTError, KeyError, TypeError, ValueError):
+    except (jwt.PyJWTError, KeyError, TypeError, ValueError):
         return None, None
 
     async with SessionFactory() as db:

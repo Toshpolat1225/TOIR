@@ -6,7 +6,7 @@ from uuid import UUID
 
 from fastapi import Depends, HTTPException, Request, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
-from jose import JWTError, jwt
+import jwt
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -68,7 +68,7 @@ async def get_current_user(
         if claims.get("type") != "access":
             raise unauthorized_exception()
         user_id = UUID(claims["sub"])
-    except (JWTError, KeyError, TypeError, ValueError) as exc:
+    except (jwt.PyJWTError, KeyError, TypeError, ValueError) as exc:
         raise unauthorized_exception() from exc
 
     result = await db.execute(select(User).where(User.id == user_id))
